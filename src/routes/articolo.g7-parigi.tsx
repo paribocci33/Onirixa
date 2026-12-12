@@ -1,14 +1,13 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import EditorialHeader from "@/components/EditorialHeader";
-import EditorialFooter from "@/components/EditorialFooter";
+import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
 import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
 
 export const Route = createFileRoute("/articolo/g7-parigi")({
   head: () => ({
     meta: [
       {
-        title: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa | Onirixa",
+        title: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa — ONIRIXA",
       },
       {
         name: "description",
@@ -17,7 +16,8 @@ export const Route = createFileRoute("/articolo/g7-parigi")({
       },
       {
         property: "og:title",
-        content: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa",
+        content:
+          "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa",
       },
       {
         property: "og:description",
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/articolo/g7-parigi")({
       },
     ],
   }),
-  component: G7ParigiArticle,
+  component: ArticoloG7Parigi,
 });
 
 const sections = [
@@ -62,7 +62,7 @@ const sections = [
   {
     heading: "L'Europa tra autonomia e alleanza",
     paragraphs: [
-      "Per la Francia e per gli altri Paesi europei, il vertice rappresenta un'occasione per riaffermare il peso diplomatico dell'Unione e dei suoi principali Stati membri. Ma parlare di autonomia strategica europea non significa necessariamente prendere le distanze dagli Stati Uniti.",
+      "Per la Francia e per gli altri Paesi europei, l'incontro rappresenta un'occasione per riaffermare il peso diplomatico dell'Unione e dei suoi principali Stati membri. Ma parlare di autonomia strategica europea non significa necessariamente prendere le distanze dagli Stati Uniti.",
       "La questione è piuttosto capire quanto l'Europa sia in grado di contribuire alle decisioni internazionali con una posizione riconoscibile, senza dipendere interamente dalle priorità di Washington. Un obiettivo che richiede risorse, coordinamento politico e una maggiore capacità di iniziativa.",
     ],
   },
@@ -75,7 +75,7 @@ const sections = [
   },
 ];
 
-function G7ParigiArticle() {
+function ArticoloG7Parigi() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <EditorialHeader compact />
@@ -109,6 +109,7 @@ function G7ParigiArticle() {
               alt="Marco Rubio incontra il ministro degli Esteri tedesco Johann Wadephul durante il G7 di Parigi"
               className="h-auto w-full"
             />
+
             <figcaption className="mt-3 font-sans text-xs text-muted-foreground">
               Marco Rubio incontra Johann Wadephul durante il G7 di Parigi,
               9 novembre 2026. Foto: Freddie Everett / U.S. Department of State.
@@ -144,8 +145,10 @@ function G7ParigiArticle() {
             <p className="font-sans text-sm text-muted-foreground">
               Testo di Anselmo Paribocci
             </p>
+
             <p className="mt-2 font-sans text-xs text-muted-foreground">
               Foto: Freddie Everett / U.S. Department of State.
+              Immagine di pubblico dominio, via Wikimedia Commons.
             </p>
           </div>
         </article>
