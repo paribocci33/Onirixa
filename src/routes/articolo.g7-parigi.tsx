@@ -1,45 +1,25 @@
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
 import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
 
 export const Route = createFileRoute("/articolo/g7-parigi")({
   head: () => ({
     meta: [
-      {
-        title: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa — ONIRIXA",
-      },
-      {
-        name: "description",
-        content:
-          "Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle principali democrazie industrializzate si riuniscono a Parigi per cercare una posizione comune sulle grandi crisi internazionali.",
-      },
-      {
-        property: "og:title",
-        content:
-          "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa",
-      },
-      {
-        property: "og:description",
-        content:
-          "Dall'Ucraina al Medio Oriente, il G7 di Parigi mette alla prova la capacità di Stati Uniti ed Europa di trovare una posizione comune.",
-      },
-      {
-        property: "og:type",
-        content: "article",
-      },
-      {
-        name: "twitter:card",
-        content: "summary_large_image",
-      },
+      { title: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa — ONIRIXA" },
+      { name: "description", content: "Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle principali democrazie industrializzate si riuniscono nella capitale francese per cercare una posizione comune sulle grandi crisi internazionali." },
+      { property: "og:title", content: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa" },
+      { property: "og:description", content: "Il G7 di Parigi mette alla prova la capacità di Stati Uniti ed Europa di trovare una posizione comune sulle grandi crisi internazionali." },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ArticoloG7Parigi,
 });
 
-const sections = [
+const paragraphGroups: { heading?: string; paragraphs: string[] }[] = [
   {
-    heading: "Un tavolo, molte crisi",
     paragraphs: [
       "Parigi torna a essere uno dei centri della diplomazia internazionale. Il 9 e 10 novembre 2026 i ministri degli Esteri del G7 si riuniscono nella capitale francese, sotto la presidenza di turno della Francia, per affrontare alcuni dei dossier più delicati dello scenario internazionale.",
       "Sul tavolo ci sono la guerra in Ucraina, la situazione in Medio Oriente, le crisi africane e le tensioni nell'Indo-Pacifico. Temi diversi, ma legati da una questione comune: quanto è ancora possibile costruire una risposta condivisa tra le principali democrazie industrializzate?",
@@ -80,30 +60,31 @@ function ArticoloG7Parigi() {
     <div className="min-h-screen bg-background text-foreground">
       <EditorialHeader compact />
 
-      <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-10 md:px-8">
+      <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-8">
+        <div className="border-b border-border py-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
+          <Link to="/" className="transition-colors hover:text-foreground">← Homepage</Link>
+        </div>
+
         <article>
-          <div className="mb-6 font-sans text-xs uppercase tracking-[0.18em] text-muted-foreground">
-            Esteri
-          </div>
+          <header className="pt-12 sm:pt-20">
+            <p className="font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
+              Esteri <span className="mx-2">·</span> 9 novembre 2026 <span className="mx-2">·</span> 3 min di lettura
+            </p>
 
-          <h1 className="font-serif text-4xl leading-tight tracking-tight md:text-6xl">
-            Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa
-          </h1>
+            <h1 className="mt-5 text-balance font-display text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.08]">
+              Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa
+            </h1>
 
-          <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground md:text-2xl">
-            Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle
-            principali democrazie industrializzate si riuniscono nella capitale
-            francese per cercare una posizione comune sulle grandi crisi
-            internazionali.
-          </p>
+            <p className="mt-7 font-sans text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle principali democrazie industrializzate si riuniscono nella capitale francese per cercare una posizione comune sulle grandi crisi internazionali.
+            </p>
 
-          <div className="mt-8 border-y border-border py-4 font-sans text-sm text-muted-foreground">
-            <span>9 novembre 2026</span>
-            <span className="mx-3">·</span>
-            <span>Di Anselmo Paribocci</span>
-          </div>
+            <p className="mt-6 font-sans text-xs text-muted-foreground">
+              Di Anselmo Paribocci
+            </p>
+          </header>
 
-          <figure className="mt-8">
+          <figure className="mt-10">
             <img
               src={g7Cover}
               alt="Marco Rubio incontra il ministro degli Esteri tedesco Johann Wadephul durante il G7 di Parigi"
@@ -111,56 +92,49 @@ function ArticoloG7Parigi() {
             />
 
             <figcaption className="mt-3 font-sans text-xs text-muted-foreground">
-              Marco Rubio incontra Johann Wadephul durante il G7 di Parigi,
-              9 novembre 2026. Foto: Freddie Everett / U.S. Department of State.
+              Marco Rubio incontra Johann Wadephul durante il G7 di Parigi, 9 novembre 2026. Foto: Freddie Everett / U.S. Department of State.
             </figcaption>
           </figure>
 
-          <div className="mx-auto mt-12 max-w-3xl">
-            {sections.map((section, index) => (
-              <section key={section.heading} className="mb-10">
-                {section.heading && (
-                  <h2 className="mb-5 font-serif text-2xl md:text-3xl">
-                    {section.heading}
+          <div className="mx-auto mt-12 max-w-2xl space-y-6 font-display text-[17px] leading-[1.85] sm:text-[18px]">
+            {paragraphGroups.map((group, groupIndex) => (
+              <div key={group.heading ?? `intro-${groupIndex}`}>
+                {group.heading && (
+                  <h2 className="mb-5 mt-12 border-t border-border pt-8 font-display text-[26px] font-bold leading-tight sm:text-[30px]">
+                    {group.heading}
                   </h2>
                 )}
 
-                {section.paragraphs.map((paragraph, paragraphIndex) => (
+                {group.paragraphs.map((paragraph, paragraphIndex) => (
                   <p
                     key={paragraphIndex}
-                    className={`mb-5 font-serif text-lg leading-[1.85] ${
-                      index === 0 && paragraphIndex === 0
-                        ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:text-6xl first-letter:leading-none"
-                        : ""
-                    }`}
+                    className={
+                      groupIndex === 0 && paragraphIndex === 0
+                        ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[54px] first-letter:font-bold first-letter:leading-[0.85]"
+                        : undefined
+                    }
                   >
                     {paragraph}
                   </p>
                 ))}
-              </section>
+              </div>
             ))}
           </div>
 
-          <div className="mt-14 border-t border-border pt-6">
-            <p className="font-sans text-sm text-muted-foreground">
-              Testo di Anselmo Paribocci
+          <div className="mt-14 border-t border-foreground pt-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p>
+              Immagine di copertina: Freddie Everett / U.S. Department of State. Pubblico dominio, via Wikimedia Commons.
             </p>
 
-            <p className="mt-2 font-sans text-xs text-muted-foreground">
-              Foto: Freddie Everett / U.S. Department of State.
-              Immagine di pubblico dominio, via Wikimedia Commons.
-            </p>
+            <div className="mt-5 flex items-center justify-between">
+              <span>Anselmo Paribocci</span>
+
+              <Link to="/" className="transition-colors hover:text-foreground">
+                Torna alla homepage →
+              </Link>
+            </div>
           </div>
         </article>
-
-        <div className="mt-12 border-t border-border pt-6">
-          <Link
-            to="/"
-            className="font-sans text-sm underline underline-offset-4"
-          >
-            ← Torna alla homepage
-          </Link>
-        </div>
       </main>
 
       <EditorialFooter />
