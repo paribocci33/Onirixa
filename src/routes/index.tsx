@@ -6,6 +6,7 @@ import icecubeCover from "@/assets/onirixa/icecube-south-pole.jpg";
 import trumpPutinCover from "@/assets/onirixa/trump-putin-alaska.jpg";
 import paraguayCover from "@/assets/onirixa/paraguay-tanques.jpg";
 import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
+import europaAiCover from "@/assets/onirixa/europa-ai.jpg";
 import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
 
 export const Route = createFileRoute("/")({
@@ -45,7 +46,8 @@ type Article = {
     | "/articolo/francia-spesa-pubblica"
     | "/articolo/gli-studenti-hanno-vinto"
     | "/articolo/paraguay-nel-caos"
-    | "/articolo/g7-parigi";
+    | "/articolo/g7-parigi"
+    | "/articolo/europa-intelligenza-artificiale";
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
@@ -54,6 +56,20 @@ type Article = {
 
 // Add new articles here with an ISO publication date; the newest automatically leads the home.
 const articles: Article[] = [
+  {
+    id: "europa-ai",
+    category: "Tecnologia",
+    date: "13 novembre 2026",
+    publishedAt: "2026-11-13",
+    title: "L'Europa non può limitarsi a regolare l'intelligenza artificiale",
+    excerpt:
+      "Al vertice di Dublino, i leader europei discutono di investimenti, autonomia tecnologica e competitività. La sfida è costruire un'alternativa alla dipendenza dalle grandi aziende americane e cinesi.",
+    href: "/articolo/europa-intelligenza-artificiale",
+    cover: europaAiCover,
+    coverAlt: "L'Europa e la sfida dell'intelligenza artificiale",
+    readingTime: "4 min di lettura",
+    author: "Andrea Turinghi",
+  },
   {
     id: "g7-parigi",
     category: "Esteri",
