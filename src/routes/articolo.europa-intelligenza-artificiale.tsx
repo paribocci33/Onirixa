@@ -1,329 +1,25 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import {
-  EditorialFooter,
-  EditorialHeader,
-} from "@/components/onirixa/editorial-chrome";
-import bocciataCover from "@/assets/onirixa/la-bocciata-cover.jpeg";
+import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
+import europaAiCover from "@/assets/onirixa/europa-ai.jpg";
 
-const sources = {
-  reuters:
-    "https://www.reuters.com/world/europe/serbia-votes-students-seek-unseat-vucic-snap-election-2026-10-25/",
-  abc:
-    "https://www.abc.net.au/news/2026-10-26/serbia-election-vucic-defeat-student-protest/107307808",
-  cbs:
-    "https://www.cbsnews.com/news/serbia-election-aleksandar-vucic-concedes-defeat/",
-};
-
-function Sources({ items }: { items: string[] }) {
-  const sourceMap: Record<string, string> = {
-    Reuters: sources.reuters,
-    "ABC News": sources.abc,
-    "CBS News": sources.cbs,
-  };
-
-  return (
-    <span className="ml-1 font-sans text-xs text-muted-foreground">
-      [
-      {items.map((item, index) => (
-        <span key={item}>
-          {index > 0 && ", "}
-          <a
-            href={sourceMap[item]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2 transition-colors hover:text-foreground"
-          >
-            {item}
-          </a>
-        </span>
-      ))}
-      ]
-    </span>
-  );
-}
-
-const paragraphs: ReactNode[] = [
-  <>
-    Per quattordici anni la Serbia ha avuto un uomo al comando: Aleksandar
-    Vučić, leader del cosiddetto Partito Progressista Serbo, una formazione
-    che di progressista sembra avere soprattutto il nome. Oggi quel ciclo
-    politico è finito. La lista sostenuta dal movimento studentesco nato
-    dalle proteste contro corruzione e mala gestione del potere ha ottenuto
-    una vittoria storica, costringendo Vučić ad ammettere la sconfitta.
-    <Sources items={["Reuters", "ABC News", "CBS News"]} />
-  </>,
-
-  <>A Bruxelles si festeggia già.</>,
-
-  <>
-    Dopotutto, l'uscita di scena dell'uomo forte di Belgrado viene letta da
-    molti come una vittoria della democrazia liberale e, soprattutto,
-    dell'Europa.
-  </>,
-
-  <>Ma siamo sicuri che le cose stiano davvero così?</>,
-
-  <>
-    La protesta che ha travolto Vučić non è mai nata per chiedere più Europa.
-    È nata per chiedere meno corruzione, più trasparenza e maggiore
-    responsabilità delle istituzioni dopo anni di potere concentrato nelle
-    stesse mani.
-    <Sources items={["Reuters", "ABC News"]} />
-  </>,
-
-  <>
-    Tutto ha origine il 1° novembre 2024, quando il crollo della pensilina
-    della stazione ferroviaria di Novi Sad provoca la morte di 16 persone,
-    tra cui un bambino. Quella che inizialmente appare come una tragedia
-    locale si trasforma rapidamente in un caso nazionale. Per una parte
-    crescente dell'opinione pubblica serba, quella pensilina non rappresenta
-    soltanto un incidente, ma il simbolo di un sistema percepito come segnato
-    da corruzione, appalti poco trasparenti e controlli insufficienti. Da lì
-    nascono le proteste studentesche che, nel giro di due anni, si
-    trasformeranno nel movimento capace di porre fine a quattordici anni di
-    dominio politico di Aleksandar Vučić.
-    <Sources items={["Reuters", "ABC News", "CBS News"]} />
-  </>,
-
-  <>
-    C'è poi un elemento che rende ancora più difficile interpretare il voto.
-    La cosiddetta Lista degli Studenti non nasce come un tradizionale partito
-    politico, con una collocazione ideologica chiaramente definita. È una
-    lista apartitica, costruita attorno alle richieste emerse dalle proteste
-    e alla volontà di rompere con il sistema di potere che ha dominato il
-    Paese negli ultimi quattordici anni.
-    <Sources items={["Reuters", "ABC News"]} />
-  </>,
-
-  <>
-    Proprio per questo risulta complicato incasellarla nelle categorie a cui
-    siamo abituati. È europeista? È nazionalista? È liberale? È conservatrice?
-    La risposta, almeno per ora, sembra essere: non lo sappiamo davvero.
-  </>,
-
-  <>
-    Gli elettori hanno espresso con chiarezza ciò che non vogliono più.
-    Molto meno chiaro è invece quale direzione prenderà il Paese adesso che
-    quel sistema è stato sconfitto.
-  </>,
-
-  <>
-    Sono battaglie che possono piacere a Bruxelles, ma non sono
-    necessariamente battaglie europeiste.
-  </>,
-
-  <>
-    Anzi, c'è un dettaglio che molti sembrano dimenticare. Per anni l'Unione
-    Europea ha criticato Vučić sul piano democratico, ma al tempo stesso ha
-    continuato a considerarlo un interlocutore indispensabile per garantire
-    stabilità nei Balcani.
-  </>,
-
-  <>
-    In altre parole, quello che oggi viene descritto come un ostacolo è stato
-    spesso sostenuto o quantomeno tollerato perché garantiva ordine in una
-    regione che l'Europa considera strategica.
-  </>,
-
-  <>Per questo la domanda vera non è se Vučić abbia perso.</>,
-
-  <>La domanda è cosa farà la Serbia senza Vučić.</>,
-
-  <>Perché la geografia non cambia con un'elezione.</>,
-
-  <>
-    La Serbia continua a trovarsi tra Est e Ovest, e continua ad avere
-    interessi economici e strategici che vanno ben oltre Bruxelles. La Cina
-    è diventata negli ultimi anni uno dei principali investitori nel Paese,
-    mentre la Russia resta un partner fondamentale sul piano energetico e
-    diplomatico.
-  </>,
-
-  <>Soprattutto sul Kosovo.</>,
-
-  <>
-    Ed è proprio qui che rischia di emergere il più grande equivoco
-    occidentale.
-  </>,
-
-  <>
-    Molti osservatori sembrano dare per scontato che una Serbia post-Vučić
-    sarà automaticamente più vicina alle posizioni europee sulla questione
-    kosovara.
-  </>,
-
-  <>Non è affatto detto.</>,
-
-  <>
-    La rivendicazione del Kosovo non appartiene esclusivamente a Vučić o al
-    suo partito. È una posizione profondamente radicata nella società serba
-    e attraversa sensibilità politiche molto diverse tra loro. Cambiare
-    governo non significa necessariamente cambiare visione nazionale.
-  </>,
-
-  <>
-    Anzi, se c'è un punto sul quale gran parte dell'opinione pubblica serba
-    continua a convergere è proprio il rifiuto di riconoscere il Kosovo come
-    uno Stato pienamente indipendente. La discussione politica riguarda
-    spesso i modi, i tempi e la strategia diplomatica, molto meno il
-    principio di fondo.
-  </>,
-
-  <>
-    Chi immagina che il nuovo corso accetterà senza discussioni l'attuale
-    assetto regionale potrebbe quindi scoprire che la realtà è più complessa
-    di quanto appaia da Bruxelles.
-  </>,
-
-  <>
-    Lo stesso vale per i rapporti con Mosca e Pechino.
-  </>,
-
-  <>
-    I nuovi leader potranno certamente modificare toni, priorità e alleanze.
-    Ma rompere improvvisamente accordi economici consolidati o rinunciare a
-    partner che garantiscono investimenti, energia e sostegno diplomatico
-    avrebbe un costo enorme.
-  </>,
-
-  <>I governi cambiano.</>,
-
-  <>Gli interessi nazionali molto meno.</>,
-
-  <>Per questo la vera notizia non è che gli studenti abbiano vinto.</>,
-
-  <>
-    La vera notizia è che per la prima volta dopo quattordici anni la Serbia
-    dovrà decidere cosa vuole essere.
-  </>,
-
-  <>Un futuro membro dell'Unione Europea?</>,
-
-  <>Un Paese ponte tra Europa, Russia e Cina?</>,
-
-  <>Oppure qualcosa di completamente diverso?</>,
-
-  <>
-    L'Europa oggi brinda alla caduta di Vučić.
-  </>,
-
-  <>
-    Potrebbe però scoprire domani che gli elettori serbi hanno votato contro
-    un sistema di potere, non necessariamente per entrare nel proprio.
-  </>,
-
-  <>
-    Perché la Serbia sa perfettamente contro chi ha votato.
-  </>,
-
-  <>Molto meno chiaro è per cosa abbia votato.</>,
-
-  <>
-    Ed è proprio in questa zona grigia che si giocherà il futuro del Paese.
-  </>,
-];
-
-function ArticoloGliStudentiHannoVinto() {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <EditorialHeader compact />
-
-      <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-8">
-        <div className="border-b border-border py-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
-          <Link
-            to="/"
-            className="transition-colors hover:text-foreground"
-          >
-            ← Homepage
-          </Link>
-        </div>
-
-        <article>
-          <header className="pt-12 sm:pt-20">
-            <p className="font-display text-2xl font-bold sm:text-3xl">
-              La bocciata
-            </p>
-
-            <p className="mt-4 font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
-              Rubrica del direttore
-              <span className="mx-2">·</span>
-              30 ottobre 2026
-              <span className="mx-2">·</span>
-              6 min di lettura
-            </p>
-
-            <h1 className="mt-5 text-balance font-display text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.08]">
-              Gli studenti hanno vinto. Ma chi ha detto che abbia vinto
-              l'Europa?
-            </h1>
-
-            <p className="mt-7 font-sans text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              La caduta di Vučić non significa necessariamente una vittoria
-              dell'europeismo. La Serbia resta sospesa tra Bruxelles, Mosca
-              e Pechino, mentre il voto degli studenti apre interrogativi
-              sul futuro politico e geopolitico del Paese.
-            </p>
-          </header>
-
-          <div className="mx-auto mt-12 flow-root max-w-2xl space-y-6 font-display text-[17px] leading-[1.85] sm:text-[18px]">
-            <img
-              src={bocciataCover}
-              alt="Disegno a penna di un uomo in giacca che lancia una boccia"
-              className="float-left mr-5 mb-2 w-32 sm:w-44"
-            />
-
-            {paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-
-          <p className="mx-auto mt-14 max-w-2xl border-l-2 border-foreground pl-5 font-display text-[22px] font-bold leading-[1.45]">
-            La Serbia sa perfettamente contro chi ha votato. Molto meno
-            chiaro è per cosa abbia votato.
-          </p>
-
-          <div className="mt-14 flex items-center justify-between border-t border-foreground pt-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
-            <span>La bocciata · Rubrica del direttore</span>
-
-            <Link
-              to="/"
-              className="transition-colors hover:text-foreground"
-            >
-              Torna alla homepage →
-            </Link>
-          </div>
-        </article>
-      </main>
-
-      <EditorialFooter />
-    </div>
-  );
-}
-
-export const Route = createFileRoute(
-  "/articolo/gli-studenti-hanno-vinto"
-)({
+export const Route = createFileRoute("/articolo/europa-intelligenza-artificiale")({
   head: () => ({
     meta: [
       {
-        title:
-          "La bocciata — Gli studenti hanno vinto. Ma chi ha detto che abbia vinto l'Europa? — ONIRIXA",
+        title: "L'Europa non può limitarsi a regolare l'intelligenza artificiale — ONIRIXA",
       },
       {
         name: "description",
-        content:
-          "La caduta di Vučić non significa necessariamente una vittoria dell'europeismo. La Serbia resta sospesa tra Bruxelles, Mosca e Pechino.",
+        content: "Al vertice di Dublino, i leader europei discutono di investimenti, autonomia tecnologica e competitività.",
       },
       {
         property: "og:title",
-        content:
-          "Gli studenti hanno vinto. Ma chi ha detto che abbia vinto l'Europa?",
+        content: "L'Europa non può limitarsi a regolare l'intelligenza artificiale",
       },
       {
         property: "og:description",
-        content:
-          "La Serbia dopo Vučić: la protesta contro il potere, gli interrogativi sull'europeismo e gli equilibri tra Europa, Russia e Cina.",
+        content: "La sfida europea è costruire un'alternativa alla dipendenza dalle grandi aziende americane e cinesi.",
       },
       {
         property: "og:type",
@@ -335,5 +31,147 @@ export const Route = createFileRoute(
       },
     ],
   }),
-  component: ArticoloGliStudentiHannoVinto,
+  component: ArticoloEuropaAI,
 });
+
+const paragraphGroups: { heading?: string; paragraphs: string[] }[] = [
+  {
+    paragraphs: [
+      "Per anni l'Europa ha cercato di ritagliarsi un ruolo nella rivoluzione digitale attraverso la regolamentazione. Mentre gli Stati Uniti costruivano le grandi piattaforme tecnologiche e la Cina investiva nelle proprie infrastrutture, Bruxelles lavorava alla definizione delle regole. Una scelta comprensibile, ma che oggi rischia di non essere più sufficiente.",
+      "Il Consiglio europeo informale di Dublino del 13 novembre mette al centro del confronto proprio l'intelligenza artificiale. Non soltanto come innovazione tecnologica, ma come questione industriale, economica e politica.",
+      "Al confronto partecipano anche Arthur Mensch, amministratore delegato della francese Mistral AI, e Geoffrey Hinton, premio Nobel per la Fisica nel 2024 e tra i principali protagonisti dello sviluppo dell'intelligenza artificiale moderna.",
+    ],
+  },
+  {
+    heading: "Il problema della dipendenza",
+    paragraphs: [
+      "L'Europa dispone di università prestigiose, centri di ricerca, competenze scientifiche e un tessuto industriale avanzato. Eppure, una parte significativa delle infrastrutture digitali utilizzate dalle imprese europee appartiene a società straniere.",
+      "Il problema non riguarda soltanto i chatbot. Riguarda i semiconduttori, i servizi cloud, i centri di elaborazione dati e la capacità di sviluppare modelli di intelligenza artificiale avanzati.",
+      "Un'impresa europea può utilizzare l'intelligenza artificiale per migliorare la propria produttività, ma se la tecnologia, l'infrastruttura e la gestione dei dati dipendono da fornitori esterni, una parte importante del valore economico prodotto finisce altrove.",
+      "È una questione che ricorda, almeno in parte, quella della dipendenza energetica. Cambia la materia prima, ma rimane il problema di quanto un continente possa essere autonomo quando non controlla gli strumenti indispensabili alla propria economia.",
+    ],
+  },
+  {
+    heading: "La partita degli investimenti",
+    paragraphs: [
+      "La Commissione europea punta a mobilitare oltre 30 miliardi di euro per la realizzazione di sette grandi infrastrutture dedicate all'intelligenza artificiale, le cosiddette AI Gigafactories.",
+      "Il progetto prevede fino a 10 miliardi di finanziamenti pubblici e almeno 20 miliardi di investimenti privati. L'obiettivo è mettere a disposizione di imprese, università e ricercatori una capacità di calcolo che oggi risulta difficilmente accessibile per molte realtà europee.",
+      "La cifra è importante, ma rappresenta un obiettivo di investimento, non una spesa già realizzata. La vera difficoltà sarà trasformare gli annunci in infrastrutture operative e queste ultime in opportunità industriali.",
+      "Costruire un centro di calcolo, infatti, non significa automaticamente costruire un ecosistema tecnologico competitivo.",
+    ],
+  },
+  {
+    heading: "Non serve necessariamente una Silicon Valley europea",
+    paragraphs: [
+      "Una delle tentazioni del dibattito europeo è quella di cercare di replicare il modello americano. Ma l'Europa possiede caratteristiche economiche differenti.",
+      "La manifattura tedesca, la meccanica italiana, l'industria farmaceutica, l'automazione e la ricerca scientifica rappresentano settori nei quali l'intelligenza artificiale potrebbe generare un valore significativo.",
+      "Un'azienda che utilizza algoritmi per ridurre gli sprechi energetici, migliorare la qualità della produzione o prevedere il guasto di un macchinario non conquista necessariamente le prime pagine dei giornali. Può però diventare più competitiva.",
+      "La forza europea potrebbe risiedere proprio nella capacità di integrare l'intelligenza artificiale nell'economia reale, senza per questo rinunciare allo sviluppo di tecnologie proprie.",
+    ],
+  },
+  {
+    heading: "Le regole non bastano, ma servono",
+    paragraphs: [
+      "Il dibattito sulla competitività non dovrebbe trasformarsi in una contrapposizione semplicistica tra innovazione e regolamentazione.",
+      "La tutela dei dati personali, la sicurezza dei sistemi e la responsabilità delle imprese sono questioni concrete. Un'intelligenza artificiale utilizzata negli ospedali, nelle banche o nelle pubbliche amministrazioni non può essere trattata come un semplice prodotto di intrattenimento.",
+      "Allo stesso tempo, un sistema normativo eccessivamente complesso rischia di penalizzare soprattutto le imprese più piccole, che non dispongono delle risorse economiche e legali delle grandi multinazionali.",
+      "La sfida europea consiste nel trovare un equilibrio tra queste esigenze.",
+    ],
+  },
+  {
+    heading: "Il rischio di diventare soltanto consumatori",
+    paragraphs: [
+      "L'Europa non deve necessariamente vincere ogni competizione tecnologica. Deve però conservare la capacità di scegliere quali tecnologie utilizzare, come svilupparle e a quali condizioni affidare i propri dati.",
+      "Se nei prossimi anni le imprese europee diventeranno grandi utilizzatrici dell'intelligenza artificiale senza partecipare in misura significativa alla sua produzione, il continente rischierà di finanziare la crescita industriale di altri Paesi.",
+      "Il vertice di Dublino rappresenta un tentativo di affrontare questa contraddizione.",
+      "Perché il futuro dell'Europa nell'intelligenza artificiale non dipenderà soltanto dalla qualità delle regole che saprà scrivere, ma anche dalla qualità delle tecnologie che sarà in grado di costruire.",
+    ],
+  },
+];
+
+function ArticoloEuropaAI() {
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <EditorialHeader compact />
+
+      <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-8">
+        <div className="border-b border-border py-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
+          <Link to="/" className="transition-colors hover:text-foreground">
+            ← Homepage
+          </Link>
+        </div>
+
+        <article>
+          <header className="pt-12 sm:pt-20">
+            <p className="font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
+              Tecnologia <span className="mx-2">·</span> 13 novembre 2026 <span className="mx-2">·</span> 4 min di lettura
+            </p>
+
+            <h1 className="mt-5 text-balance font-display text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.08]">
+              L'Europa non può limitarsi a regolare l'intelligenza artificiale
+            </h1>
+
+            <p className="mt-7 font-sans text-lg leading-relaxed text-muted-foreground sm:text-xl">
+              Al vertice di Dublino, i leader europei discutono di investimenti, autonomia tecnologica e competitività. La sfida è costruire un'alternativa alla dipendenza dalle grandi aziende americane e cinesi.
+            </p>
+
+            <p className="mt-6 font-sans text-xs text-muted-foreground">
+              Di Andrea Turinghi
+            </p>
+          </header>
+
+          <figure className="mt-10">
+            <img
+              src={europaAiCover}
+              alt="L'Europa e la sfida dell'intelligenza artificiale"
+              className="h-auto w-full"
+            />
+
+            <figcaption className="mt-3 font-sans text-xs text-muted-foreground">
+              La competitività tecnologica europea passa attraverso lo sviluppo dell'intelligenza artificiale.
+            </figcaption>
+          </figure>
+
+          <div className="mx-auto mt-12 max-w-2xl space-y-6 font-display text-[17px] leading-[1.85] sm:text-[18px]">
+            {paragraphGroups.map((group, groupIndex) => (
+              <div key={group.heading ?? `intro-${groupIndex}`}>
+                {group.heading && (
+                  <h2 className="mb-5 mt-12 border-t border-border pt-8 font-display text-[26px] font-bold leading-tight sm:text-[30px]">
+                    {group.heading}
+                  </h2>
+                )}
+
+                {group.paragraphs.map((paragraph, paragraphIndex) => (
+                  <p
+                    key={paragraphIndex}
+                    className={
+                      groupIndex === 0 && paragraphIndex === 0
+                        ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[54px] first-letter:font-bold first-letter:leading-[0.85]"
+                        : undefined
+                    }
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-14 border-t border-foreground pt-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
+            <p>Andrea Turinghi è uno pseudonimo editoriale di ONIRIXA.</p>
+
+            <div className="mt-5 flex items-center justify-between">
+              <span>Andrea Turinghi</span>
+
+              <Link to="/" className="transition-colors hover:text-foreground">
+                Torna alla homepage →
+              </Link>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <EditorialFooter />
+    </div>
+  );
+}
