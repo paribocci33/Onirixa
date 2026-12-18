@@ -1,8 +1,10 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
-
-const cover = "/images/nvidia-huang.jpg";
+import cover from "@/assets/onirixa/nvidia-huang.jpg";
+import {
+  EditorialFooter,
+  EditorialHeader,
+} from "@/components/onirixa/editorial-chrome";
 
 const title =
   "Nvidia, il ritorno di Jensen Huang e il potere dell'intelligenza artificiale";
@@ -34,7 +36,12 @@ export const Route = createFileRoute("/articolo/nvidia-oltre-huang")({
       },
       {
         property: "og:image",
-        content: "https://www.onirixa.it/images/nvidia-huang.jpg",
+        content: new URL(cover, "https://www.onirixa.it").href,
+      },
+      {
+        property: "og:url",
+        content:
+          "https://www.onirixa.it/articolo/nvidia-oltre-huang",
       },
       {
         name: "twitter:card",
@@ -53,7 +60,10 @@ export const Route = createFileRoute("/articolo/nvidia-oltre-huang")({
   component: ArticoloNvidia,
 });
 
-const paragraphGroups: { heading?: string; paragraphs: string[] }[] = [
+const paragraphGroups: {
+  heading?: string;
+  paragraphs: string[];
+}[] = [
   {
     paragraphs: [
       "Per oltre trent'anni Jensen Huang ha rappresentato il volto di Nvidia. La sua giacca di pelle nera, le presentazioni spettacolari e la capacità di raccontare il futuro dell'informatica hanno contribuito a trasformare un produttore di schede grafiche in uno dei protagonisti dell'economia mondiale.",
@@ -138,7 +148,9 @@ function ArticoloNvidia() {
             <p className="font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
               Economia
               <span className="mx-2">·</span>
-              24 novembre 2026
+              <time dateTime="2026-11-24">
+                24 novembre 2026
+              </time>
               <span className="mx-2">·</span>
               4 min di lettura
             </p>
@@ -161,10 +173,7 @@ function ArticoloNvidia() {
               src={cover}
               alt="Jensen Huang, fondatore e amministratore delegato di Nvidia"
               className="h-auto w-full"
-              onError={(event) => {
-                const figure = event.currentTarget.closest("figure");
-                if (figure) figure.hidden = true;
-              }}
+              fetchPriority="high"
             />
 
             <figcaption className="mt-3 font-sans text-xs text-muted-foreground">
@@ -172,28 +181,33 @@ function ArticoloNvidia() {
             </figcaption>
           </figure>
 
-          <div className="mx-auto mt-12 max-w-2xl space-y-6 font-display text-[17px] leading-[1.85] sm:text-[18px]">
+          <div className="mx-auto mt-12 max-w-2xl font-display text-[17px] leading-[1.85] sm:text-[18px]">
             {paragraphGroups.map((group, groupIndex) => (
-              <div key={group.heading ?? `intro-${groupIndex}`}>
+              <section
+                key={group.heading ?? `intro-${groupIndex}`}
+                className="space-y-6"
+              >
                 {group.heading && (
                   <h2 className="mb-5 mt-12 border-t border-border pt-8 font-display text-[26px] font-bold leading-tight sm:text-[30px]">
                     {group.heading}
                   </h2>
                 )}
 
-                {group.paragraphs.map((paragraph, paragraphIndex) => (
-                  <p
-                    key={paragraphIndex}
-                    className={
-                      groupIndex === 0 && paragraphIndex === 0
-                        ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[54px] first-letter:font-bold first-letter:leading-[0.85]"
-                        : undefined
-                    }
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
+                {group.paragraphs.map(
+                  (paragraph, paragraphIndex) => (
+                    <p
+                      key={paragraphIndex}
+                      className={
+                        groupIndex === 0 && paragraphIndex === 0
+                          ? "first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-display first-letter:text-[54px] first-letter:font-bold first-letter:leading-[0.85]"
+                          : undefined
+                      }
+                    >
+                      {paragraph}
+                    </p>
+                  ),
+                )}
+              </section>
             ))}
           </div>
 
@@ -241,8 +255,9 @@ function ArticoloNvidia() {
             </div>
 
             <p className="mt-8 font-sans text-[10px] text-muted-foreground">
-              Fonte: Nvidia, risultati del terzo trimestre dell'esercizio
-              fiscale 2027, pubblicati il 17 novembre 2026.
+              Fonte: Nvidia, risultati del terzo trimestre
+              dell'esercizio fiscale 2027, pubblicati il
+              17 novembre 2026.
             </p>
           </section>
 
@@ -259,8 +274,8 @@ function ArticoloNvidia() {
                   rel="noreferrer"
                   className="underline underline-offset-4 hover:text-foreground"
                 >
-                  Nvidia — Annuncio della transizione societaria,
-                  12 novembre 2026
+                  Nvidia — Annuncio della transizione
+                  societaria, 12 novembre 2026
                 </a>
               </p>
 
@@ -292,7 +307,8 @@ function ArticoloNvidia() {
 
           <div className="mt-14 border-t border-foreground pt-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
             <p>
-              Andrea Turinghi è uno pseudonimo editoriale di ONIRIXA.
+              Andrea Turinghi è uno pseudonimo editoriale
+              di ONIRIXA.
             </p>
 
             <div className="mt-5 flex items-center justify-between">
