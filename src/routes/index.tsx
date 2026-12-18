@@ -7,6 +7,7 @@ import trumpPutinCover from "@/assets/onirixa/trump-putin-alaska.jpg";
 import paraguayCover from "@/assets/onirixa/paraguay-tanques.jpg";
 import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
 import europaAiCover from "@/assets/onirixa/europa-ai.jpg";
+import nvidiaCover from "@/assets/onirixa/nvidia-huang.jpg";
 import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
 
 export const Route = createFileRoute("/")({
@@ -47,15 +48,34 @@ type Article = {
     | "/articolo/gli-studenti-hanno-vinto"
     | "/articolo/paraguay-nel-caos"
     | "/articolo/g7-parigi"
-    | "/articolo/europa-intelligenza-artificiale";
+    | "/articolo/europa-intelligenza-artificiale"
+    | "/articolo/nvidia-oltre-huang";
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
   author?: string;
 };
 
-// Add new articles here with an ISO publication date; the newest automatically leads the home.
+// Add new articles here with an ISO publication date;
+// the newest automatically leads the home.
+
 const articles: Article[] = [
+  {
+    id: "nvidia-huang",
+    category: "Economia",
+    date: "24 novembre 2026",
+    publishedAt: "2026-11-24",
+    title:
+      "Nvidia, il ritorno di Jensen Huang e il potere dell'intelligenza artificiale",
+    excerpt:
+      "Il fondatore torna alla guida del colosso americano dei semiconduttori dopo una breve assenza. Intanto, i risultati record raccontano quanto l'intera industria dell'intelligenza artificiale dipenda da una sola azienda.",
+    href: "/articolo/nvidia-oltre-huang",
+    cover: nvidiaCover,
+    coverAlt:
+      "Jensen Huang, fondatore e amministratore delegato di Nvidia",
+    readingTime: "4 min di lettura",
+    author: "Andrea Turinghi",
+  },
   {
     id: "europa-ai",
     category: "Tecnologia",
@@ -305,7 +325,9 @@ function Index() {
                   </>
                 )}
 
-                <time dateTime={featured.publishedAt}>{featured.date}</time>
+                <time dateTime={featured.publishedAt}>
+                  {featured.date}
+                </time>
 
                 {featured.readingTime && (
                   <>
