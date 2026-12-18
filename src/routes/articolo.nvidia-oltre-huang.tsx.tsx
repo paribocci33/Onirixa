@@ -1,98 +1,174 @@
 
-import { createFileRoute } from "@tanstack/react-router";
-import { Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
-import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
 
-export const Route = createFileRoute("/articolo/g7-parigi")({
+const cover = "/images/nvidia-huang.jpg";
+
+const title =
+  "Nvidia, il ritorno di Jensen Huang e il potere dell'intelligenza artificiale";
+
+const subtitle =
+  "Il fondatore torna alla guida del colosso americano dei semiconduttori dopo una breve assenza. Intanto, i risultati record raccontano quanto l'intera industria dell'intelligenza artificiale dipenda da una sola azienda.";
+
+export const Route = createFileRoute("/articolo/nvidia-oltre-huang")({
   head: () => ({
     meta: [
-      { title: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa — ONIRIXA" },
-      { name: "description", content: "Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle principali democrazie industrializzate si riuniscono nella capitale francese per cercare una posizione comune sulle grandi crisi internazionali." },
-      { property: "og:title", content: "Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa" },
-      { property: "og:description", content: "Il G7 di Parigi mette alla prova la capacità di Stati Uniti ed Europa di trovare una posizione comune sulle grandi crisi internazionali." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
+      {
+        title: `${title} — ONIRIXA`,
+      },
+      {
+        name: "description",
+        content: subtitle,
+      },
+      {
+        property: "og:title",
+        content: title,
+      },
+      {
+        property: "og:description",
+        content: subtitle,
+      },
+      {
+        property: "og:type",
+        content: "article",
+      },
+      {
+        property: "og:image",
+        content: "https://www.onirixa.it/images/nvidia-huang.jpg",
+      },
+      {
+        name: "twitter:card",
+        content: "summary_large_image",
+      },
+      {
+        property: "article:published_time",
+        content: "2026-11-24",
+      },
+      {
+        name: "author",
+        content: "Andrea Turinghi",
+      },
     ],
   }),
-  component: ArticoloG7Parigi,
+  component: ArticoloNvidia,
 });
 
 const paragraphGroups: { heading?: string; paragraphs: string[] }[] = [
   {
     paragraphs: [
-      "Parigi torna a essere uno dei centri della diplomazia internazionale. Il 9 e 10 novembre 2026 i ministri degli Esteri del G7 si riuniscono nella capitale francese, sotto la presidenza di turno della Francia, per affrontare alcuni dei dossier più delicati dello scenario internazionale.",
-      "Sul tavolo ci sono la guerra in Ucraina, la situazione in Medio Oriente, le crisi africane e le tensioni nell'Indo-Pacifico. Temi diversi, ma legati da una questione comune: quanto è ancora possibile costruire una risposta condivisa tra le principali democrazie industrializzate?",
+      "Per oltre trent'anni Jensen Huang ha rappresentato il volto di Nvidia. La sua giacca di pelle nera, le presentazioni spettacolari e la capacità di raccontare il futuro dell'informatica hanno contribuito a trasformare un produttore di schede grafiche in uno dei protagonisti dell'economia mondiale.",
+      "Il 12 novembre Nvidia ha annunciato le dimissioni del proprio fondatore dalla carica di amministratore delegato. La direzione dell'azienda è stata temporaneamente affidata a Colette Kress, già direttrice finanziaria del gruppo.",
+      "Il 23 novembre, a meno di due settimane dall'annuncio, Nvidia ha comunicato il ritorno di Huang alla guida della società, dopo una decisione unanime del consiglio di amministrazione.",
+      "Nel frattempo, l'azienda ha presentato risultati finanziari che raccontano una realtà apparentemente distante dalle difficoltà della transizione societaria. Il fatturato trimestrale ha raggiunto 115,8 miliardi di dollari, più del doppio rispetto allo stesso periodo dell'anno precedente.",
+      "La domanda, a questo punto, non riguarda soltanto il futuro di Nvidia. Riguarda il futuro di un'intera industria.",
     ],
   },
   {
-    heading: "L'Ucraina e il rapporto transatlantico",
+    heading: "Vendere gli strumenti della rivoluzione",
     paragraphs: [
-      "La guerra in Ucraina resta uno dei principali banchi di prova per il G7. Per i governi europei, il sostegno a Kiev continua a essere una questione di sicurezza continentale. Per Washington, il conflitto si inserisce in una strategia internazionale più ampia, nella quale le priorità americane non coincidono necessariamente con quelle degli alleati europei.",
-      "Il punto non è soltanto mantenere una posizione comune sulla guerra, ma capire quali strumenti politici, economici e diplomatici possano sostenerla nel tempo. È su questo terreno che le differenze tra le due sponde dell'Atlantico rischiano di diventare più evidenti.",
+      "Durante la corsa all'oro americana dell'Ottocento, non tutti coloro che cercavano il prezioso metallo riuscirono ad arricchirsi. Un'opportunità economica importante era rappresentata anche dalla vendita degli strumenti necessari per estrarlo.",
+      "Nvidia occupa oggi una posizione per certi versi analoga.",
+      "Mentre le aziende tecnologiche competono per sviluppare assistenti virtuali, sistemi autonomi e modelli linguistici sempre più sofisticati, il gruppo americano fornisce una parte fondamentale dell'infrastruttura necessaria al loro funzionamento.",
+      "Non deve necessariamente indovinare quale applicazione di intelligenza artificiale avrà maggiore successo. Beneficia della competizione tra le aziende che cercano di costruirla.",
+      "È una posizione industriale straordinariamente favorevole.",
     ],
   },
   {
-    heading: "Dal Medio Oriente all'Africa",
+    heading: "I numeri di una trasformazione",
     paragraphs: [
-      "Il confronto non si esaurisce con l'Ucraina. La situazione in Medio Oriente continua a mettere alla prova la diplomazia occidentale, tra sicurezza regionale, crisi umanitarie e ricerca di una prospettiva politica stabile.",
-      "Anche il continente africano occupa uno spazio importante nell'agenda internazionale. Sudan e Corno d'Africa rappresentano aree nelle quali instabilità politica, conflitti e competizione tra attori esterni si intrecciano. Per il G7, affrontare questi dossier significa misurarsi con un ordine internazionale sempre meno riconducibile alle tradizionali alleanze.",
+      "Dei 115,8 miliardi di dollari di ricavi trimestrali, 107,6 provengono dalla divisione Data Center. L'utile netto ha raggiunto i 65,3 miliardi.",
+      "Quasi il 93% del fatturato dipende dunque dal segmento dei centri di elaborazione dati.",
+      "Per comprendere la portata di questa trasformazione è sufficiente ricordare che, per molti anni, Nvidia era conosciuta soprattutto dagli appassionati di videogiochi.",
+      "Oggi le sue tecnologie sono utilizzate per addestrare modelli di intelligenza artificiale, elaborare informazioni scientifiche e alimentare infrastrutture digitali su scala industriale.",
+      "Il videogioco non è scomparso. È semplicemente diventato una componente molto meno centrale del suo modello economico.",
     ],
   },
   {
-    heading: "L'Europa tra autonomia e alleanza",
+    heading: "Il potere di un ecosistema",
     paragraphs: [
-      "Per la Francia e per gli altri Paesi europei, l'incontro rappresenta un'occasione per riaffermare il peso diplomatico dell'Unione e dei suoi principali Stati membri. Ma parlare di autonomia strategica europea non significa necessariamente prendere le distanze dagli Stati Uniti.",
-      "La questione è piuttosto capire quanto l'Europa sia in grado di contribuire alle decisioni internazionali con una posizione riconoscibile, senza dipendere interamente dalle priorità di Washington. Un obiettivo che richiede risorse, coordinamento politico e una maggiore capacità di iniziativa.",
+      "La forza di Nvidia non risiede esclusivamente nella qualità dei suoi semiconduttori.",
+      "Nel corso degli anni l'azienda ha costruito, attraverso la piattaforma CUDA, un ecosistema di strumenti software, librerie e competenze utilizzato da ricercatori e sviluppatori.",
+      "Sostituire un processore con quello di un concorrente può sembrare un'operazione relativamente semplice. Sostituire un'intera infrastruttura tecnologica, sulla quale sono stati costruiti programmi e formati professionisti, è una questione molto più complessa.",
+      "È questo uno degli elementi che rendono la competizione particolarmente difficile.",
+      "Le grandi aziende tecnologiche stanno sviluppando soluzioni alternative e processori proprietari, ma ridurre la dipendenza da Nvidia richiede tempo, investimenti e competenze.",
     ],
   },
   {
-    heading: "La prova della diplomazia",
+    heading: "Un'azienda oltre il suo fondatore",
     paragraphs: [
-      "Il G7 non è un organismo capace di imporre decisioni ai propri membri. La sua forza risiede nella possibilità di coordinare le principali economie avanzate e di costruire un orientamento comune sui grandi temi internazionali.",
-      "Da Parigi non ci si può aspettare una soluzione immediata alle crisi in corso. Il risultato più significativo sarà capire se Stati Uniti ed Europa riescano ancora a riconoscere interessi condivisi, pur partendo da priorità differenti. In un mondo sempre più frammentato, anche mantenere aperto questo dialogo rappresenta una forma di politica estera.",
+      "La storia dell'industria tecnologica è ricca di aziende la cui identità è stata profondamente legata alla figura di un singolo imprenditore.",
+      "Steve Jobs per Apple, Bill Gates per Microsoft e Jensen Huang per Nvidia.",
+      "Il ritorno di Huang non cancella gli interrogativi emersi durante la sua breve assenza. Quanto può essere autonoma un'organizzazione la cui identità pubblica è così profondamente legata al proprio fondatore?",
+      "Nvidia dispone oggi di risorse finanziarie, competenze e rapporti commerciali che vanno ben oltre la figura di Huang.",
+      "La nuova piattaforma Vera Rubin, le cui consegne sono state annunciate insieme ai risultati trimestrali, rappresenta un elemento di continuità nella strategia tecnologica del gruppo.",
+      "Resta da capire se l'azienda saprà conservare, nel lungo periodo, la capacità di anticipare le trasformazioni del mercato che ha caratterizzato la sua storia, indipendentemente dalle vicende dei suoi dirigenti.",
+    ],
+  },
+  {
+    heading: "Chi pagherà il conto dell'intelligenza artificiale?",
+    paragraphs: [
+      "Esiste però una contraddizione che i risultati finanziari di Nvidia non possono risolvere.",
+      "I ricavi del produttore di semiconduttori rappresentano, dall'altra parte della transazione, un costo per le aziende che acquistano le sue tecnologie.",
+      "A questi investimenti si aggiungono quelli necessari per costruire centri dati, acquistare energia elettrica, raffreddare le infrastrutture e mantenere operativi i sistemi.",
+      "La sostenibilità economica dell'intelligenza artificiale dipenderà dalla capacità di trasformare queste spese in servizi, produttività e ricavi.",
+      "Non è sufficiente che una tecnologia sia rivoluzionaria. Deve anche trovare un modello economico capace di sostenerne la diffusione.",
+      "Nvidia, almeno per il momento, ha trovato il proprio.",
+      "La vera incognita è se riusciranno a fare altrettanto tutti coloro che stanno acquistando i suoi prodotti.",
     ],
   },
 ];
 
-function ArticoloG7Parigi() {
+function ArticoloNvidia() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <EditorialHeader compact />
 
       <main className="mx-auto max-w-3xl px-5 pb-24 sm:px-8">
         <div className="border-b border-border py-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
-          <Link to="/" className="transition-colors hover:text-foreground">← Homepage</Link>
+          <Link
+            to="/"
+            className="transition-colors hover:text-foreground"
+          >
+            ← Homepage
+          </Link>
         </div>
 
         <article>
           <header className="pt-12 sm:pt-20">
             <p className="font-sans text-[11px] uppercase tracking-wide text-muted-foreground">
-              Esteri <span className="mx-2">·</span> 9 novembre 2026 <span className="mx-2">·</span> 3 min di lettura
+              Economia
+              <span className="mx-2">·</span>
+              24 novembre 2026
+              <span className="mx-2">·</span>
+              4 min di lettura
             </p>
 
             <h1 className="mt-5 text-balance font-display text-[clamp(2.5rem,7vw,4.6rem)] font-bold leading-[1.08]">
-              Il G7 di Parigi e il nuovo equilibrio tra Stati Uniti ed Europa
+              {title}
             </h1>
 
             <p className="mt-7 font-sans text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              Dall'Ucraina al Medio Oriente, i ministri degli Esteri delle principali democrazie industrializzate si riuniscono nella capitale francese per cercare una posizione comune sulle grandi crisi internazionali.
+              {subtitle}
             </p>
 
             <p className="mt-6 font-sans text-xs text-muted-foreground">
-              Di Anselmo Paribocci
+              Di Andrea Turinghi
             </p>
           </header>
 
           <figure className="mt-10">
             <img
-              src={g7Cover}
-              alt="Marco Rubio incontra il ministro degli Esteri tedesco Johann Wadephul durante il G7 di Parigi"
+              src={cover}
+              alt="Jensen Huang, fondatore e amministratore delegato di Nvidia"
               className="h-auto w-full"
+              onError={(event) => {
+                const figure = event.currentTarget.closest("figure");
+                if (figure) figure.hidden = true;
+              }}
             />
 
             <figcaption className="mt-3 font-sans text-xs text-muted-foreground">
-              Marco Rubio incontra Johann Wadephul durante il G7 di Parigi, 9 novembre 2026. Foto: Freddie Everett / U.S. Department of State.
+              Jensen Huang, fondatore e amministratore delegato di Nvidia.
             </figcaption>
           </figure>
 
@@ -121,15 +197,111 @@ function ArticoloG7Parigi() {
             ))}
           </div>
 
+          <section className="mx-auto mt-14 max-w-2xl border-y border-border py-8">
+            <p className="font-sans text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+              Nvidia in numeri
+            </p>
+
+            <div className="mt-7 grid grid-cols-2 gap-8">
+              <div>
+                <p className="font-display text-3xl font-bold sm:text-4xl">
+                  115,8 mld $
+                </p>
+                <p className="mt-2 font-sans text-xs text-muted-foreground">
+                  Ricavi trimestrali
+                </p>
+              </div>
+
+              <div>
+                <p className="font-display text-3xl font-bold sm:text-4xl">
+                  +103%
+                </p>
+                <p className="mt-2 font-sans text-xs text-muted-foreground">
+                  Crescita su base annua
+                </p>
+              </div>
+
+              <div>
+                <p className="font-display text-3xl font-bold sm:text-4xl">
+                  65,3 mld $
+                </p>
+                <p className="mt-2 font-sans text-xs text-muted-foreground">
+                  Utile netto
+                </p>
+              </div>
+
+              <div>
+                <p className="font-display text-3xl font-bold sm:text-4xl">
+                  107,6 mld $
+                </p>
+                <p className="mt-2 font-sans text-xs text-muted-foreground">
+                  Ricavi Data Center
+                </p>
+              </div>
+            </div>
+
+            <p className="mt-8 font-sans text-[10px] text-muted-foreground">
+              Fonte: Nvidia, risultati del terzo trimestre dell'esercizio
+              fiscale 2027, pubblicati il 17 novembre 2026.
+            </p>
+          </section>
+
+          <section className="mx-auto mt-10 max-w-2xl">
+            <h2 className="font-sans text-[11px] font-medium uppercase tracking-wide">
+              Fonti
+            </h2>
+
+            <div className="mt-4 space-y-3 font-sans text-xs leading-relaxed text-muted-foreground">
+              <p>
+                <a
+                  href="https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  Nvidia — Annuncio della transizione societaria,
+                  12 novembre 2026
+                </a>
+              </p>
+
+              <p>
+                <a
+                  href="https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  Nvidia — Risultati finanziari,
+                  17 novembre 2026
+                </a>
+              </p>
+
+              <p>
+                <a
+                  href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  Nvidia — Reintegro di Jensen Huang,
+                  23 novembre 2026
+                </a>
+              </p>
+            </div>
+          </section>
+
           <div className="mt-14 border-t border-foreground pt-5 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">
             <p>
-              Immagine di copertina: Freddie Everett / U.S. Department of State. Pubblico dominio, via Wikimedia Commons.
+              Andrea Turinghi è uno pseudonimo editoriale di ONIRIXA.
             </p>
 
             <div className="mt-5 flex items-center justify-between">
-              <span>Anselmo Paribocci</span>
+              <span>Andrea Turinghi</span>
 
-              <Link to="/" className="transition-colors hover:text-foreground">
+              <Link
+                to="/"
+                className="transition-colors hover:text-foreground"
+              >
                 Torna alla homepage →
               </Link>
             </div>
