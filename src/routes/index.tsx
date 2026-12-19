@@ -49,7 +49,8 @@ type Article = {
     | "/articolo/paraguay-nel-caos"
     | "/articolo/g7-parigi"
     | "/articolo/europa-intelligenza-artificiale"
-    | "/articolo/nvidia-oltre-huang";
+    | "/articolo/nvidia-oltre-huang"
+    | "/articolo/macron-corp";
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
@@ -60,6 +61,19 @@ type Article = {
 // the newest automatically leads the home.
 
 const articles: Article[] = [
+  {
+    id: "macron-corp",
+    category: "La bocciata",
+    date: "19 dicembre 2026",
+    publishedAt: "2026-12-19",
+    title: "Macron Corp: dalla République alla start-up",
+    excerpt:
+      "Dopo aver trascorso dieci anni cercando di trasformare la Francia in una start-up nation, Emmanuel Macron potrebbe diventare un imprenditore tecnologico. Ma, curiosamente, non necessariamente in Francia.",
+    href: "/articolo/macron-corp",
+    cover: bocciataCover,
+    coverAlt: "Disegno a penna di un uomo in giacca che lancia una boccia",
+    readingTime: "3 min di lettura",
+  },
   {
     id: "nvidia-huang",
     category: "Economia",
