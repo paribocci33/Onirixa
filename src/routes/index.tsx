@@ -50,7 +50,8 @@ type Article = {
     | "/articolo/g7-parigi"
     | "/articolo/europa-intelligenza-artificiale"
     | "/articolo/nvidia-oltre-huang"
-    | "/articolo/macron-corp";
+    | "/articolo/macron-corp"
+    | "/articolo/essere-cristiani-a-betlemme";
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
@@ -61,6 +62,17 @@ type Article = {
 // the newest automatically leads the home.
 
 const articles: Article[] = [
+  {
+    id: "essere-cristiani-a-betlemme",
+    category: "Speciale Natale 2026",
+    date: "21 dicembre 2026",
+    publishedAt: "2026-12-21",
+    title: "Essere cristiani a Betlemme",
+    excerpt: "Dalla casa di famiglia a Beit Sahour alle cornamuse della vigilia: i ricordi di una famiglia palestinese svelano una città che per il mondo è un simbolo e per chi vi abita è casa.",
+    href: "/articolo/essere-cristiani-a-betlemme",
+    readingTime: "5 min di lettura",
+    author: "Filippo Bocciolesi",
+  },
   {
     id: "macron-corp",
     category: "La bocciata",
