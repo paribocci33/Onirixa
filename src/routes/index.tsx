@@ -51,7 +51,8 @@ type Article = {
     | "/articolo/europa-intelligenza-artificiale"
     | "/articolo/nvidia-oltre-huang"
     | "/articolo/macron-corp"
-    | "/articolo/essere-cristiani-a-betlemme";
+    | "/articolo/essere-cristiani-a-betlemme"
+    | "/articolo/la-fede-oltre-il-muro";
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
@@ -62,6 +63,17 @@ type Article = {
 // the newest automatically leads the home.
 
 const articles: Article[] = [
+  {
+    id: "la-fede-oltre-il-muro",
+    category: "Speciale Natale 2026",
+    date: "24 dicembre 2026",
+    publishedAt: "2026-12-24",
+    title: "La fede oltre il muro",
+    excerpt: "Permessi, checkpoint e cancelli stradali: nella testimonianza di una famiglia di Betlemme, la libertà di movimento diventa una condizione essenziale per lavorare, studiare e professare la propria fede.",
+    href: "/articolo/la-fede-oltre-il-muro",
+    readingTime: "6 min di lettura",
+    author: "Filippo Bocciolesi",
+  },
   {
     id: "essere-cristiani-a-betlemme",
     category: "Speciale Natale 2026",
