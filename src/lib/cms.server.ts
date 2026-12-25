@@ -1,0 +1,172 @@
+// Server-only editorial CMS. Never expose Blob credentials or drafts to clients.
+import { get, put } from "@vercel/blob";
+
+const STORE = "onirixa-cms/articles-v1.json";
+const COOKIE = "onirixa_editor_session";
+const MAX_FORM = 3_000_000;
+const MAX_COVER = 1_800_000;
+const sections = ["Esteri", "Tecnologia", "Economia", "Opinioni", "Reportage"] as const;
+type Section = (typeof sections)[number];
+type ArticleVersion = { title: string; author: string; category: Section; excerpt: string; body: string; cover?: string; coverAlt: string; coverCredit: string; };
+type Article = { id: string; slug: string; updatedAt: string; draft: ArticleVersion; live?: ArticleVersion & { publishAt: string } };
+type State = { version: 1; articles: Article[] };
+const enc = new TextEncoder();
+const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
+const field = (form: FormData, key: string, limit: number) => {
+  const value = form.get(key);
+  if (typeof value !== "string") return "";
+  if (value.length > limit) throw new Error("Campo troppo lungo: " + key);
+  return value.trim();
+};
+const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, "0")).join("");
+const random = () => hex(crypto.getRandomValues(new Uint8Array(24)).buffer as ArrayBuffer);
+const hash = (value: string) => crypto.subtle.digest("SHA-256", enc.encode(value));
+function equal(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i=0; i<a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function secret() { const key = process.env.ONIRIXA_ADMIN_KEY || ""; return key.length >= 32 ? key : ""; }
+function storageReady() { return Boolean(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN); }
+function adminReady() { return Boolean(secret() && storageReady()); }
+async function signature(payload: string) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, enc.encode("onirixa-admin-v1:" + payload)));
+}
+async function validSession(request: Request) {
+  if (!adminReady()) return false;
+  const value = (request.headers.get("cookie") || "").split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);
+  if (!value || !/^\d{13}\.[a-f0-9]{48}\.[a-f0-9]{64}$/.test(value)) return false;
+  const [expires, nonce, mac] = value.split(".");
+  const expiry = Number(expires);
+  if (expiry <= Date.now() || expiry > Date.now()+3600_000) return false;
+  return equal(mac, await signature(expires+"."+nonce));
+}
+async function newCookie() {
+  const payload = (Date.now()+3600_000)+"."+random();
+  return COOKIE+"="+payload+"."+await signature(payload)+"; Path=/admin; Max-Age=3600; HttpOnly; Secure; SameSite=Strict";
+}
+const clearCookie = COOKIE+"=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict";
+const commonHeaders = {"Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "X-Frame-Options":"DENY", "Permissions-Policy":"camera=(), microphone=(), geolocation=()"};
+const privateHeaders = {...commonHeaders, "Cache-Control":"private, no-store, max-age=0", "Vercel-CDN-Cache-Control":"no-store", "X-Robots-Tag":"noindex, nofollow"};
+function redirect(path: string, cookie?: string) {
+  return new Response(null, {status:303,headers:{...privateHeaders,Location:path,...(cookie?{"Set-Cookie":cookie}:{})}});
+}
+function safeOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  return !!origin && origin === new URL(request.url).origin && request.headers.get("sec-fetch-site") !== "cross-site";
+}
+async function limitedForm(request: Request) {
+  const type = request.headers.get("content-type") || "";
+  const length = Number(request.headers.get("content-length"));
+  if ((request.headers.has("content-length") && (!Number.isFinite(length) || length < 1 || length > MAX_FORM)) || !/^(application\/x-www-form-urlencoded|multipart\/form-data)/i.test(type)) throw new Error("Richiesta non valida o troppo grande.");
+  // Read incrementally and enforce a limit even if the Content-Length is inaccurate.
+  const reader = request.body?.getReader();
+  if (!reader) throw new Error("Richiesta vuota.");
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  while (true) { const result = await reader.read(); if(result.done) break; size+=result.value.byteLength; if(size>MAX_FORM){await reader.cancel(); throw new Error("Richiesta troppo grande.");} parts.push(result.value); }
+  const bytes = new Uint8Array(size); let off=0; for(const part of parts){bytes.set(part,off);off+=part.byteLength;}
+  return new Response(bytes,{headers:{"content-type":type}}).formData();
+}
+async function readState(): Promise<{state:State;etag?:string}> {
+  const result = await get(STORE,{access:"private",useCache:false,abortSignal:AbortSignal.timeout(8000)});
+  if(!result) return {state:{version:1,articles:[]}};
+  if(result.statusCode!==200 || !result.stream) throw new Error("Archivio non leggibile.");
+  const state = await new Response(result.stream).json() as State;
+  if(state.version!==1 || !Array.isArray(state.articles)) throw new Error("Archivio non valido.");
+  return {state,etag:result.blob.etag};
+}
+async function saveState(state:State,etag?:string) {
+  const json=JSON.stringify(state);
+  if(enc.encode(json).byteLength>2_500_000) throw new Error("Archivio al limite: contattare l'amministratore.");
+  await put(STORE,json,{access:"private",contentType:"application/json",addRandomSuffix:false,allowOverwrite:!!etag,...(etag?{ifMatch:etag}:{}),abortSignal:AbortSignal.timeout(12000)});
+}
+function slugFor(title:string) { return title.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,95).replace(/-$/g,"") || "articolo"; }
+function publicArticles(state:State) { return state.articles.filter(a=>a.live && Date.parse(a.live.publishAt)<=Date.now()).sort((a,b)=>b.live!.publishAt.localeCompare(a.live!.publishAt)); }
+const pathFor=(a:Article)=>"/articolo/cms/"+a.slug;
+const inputStyle="field";
+const styles = '@font-face{font-family:Libre Baskerville;src:url(/fonts/libre-baskerville.ttf) format("truetype");font-weight:400 700;font-display:swap}@font-face{font-family:IBM Plex Sans;src:url(/fonts/ibm-plex-sans.ttf) format("truetype");font-weight:100 700;font-display:swap}*{box-sizing:border-box}body{margin:0;background:#f8f8f8;color:#242424;font:16px/1.6 "IBM Plex Sans",Arial,sans-serif}a{color:inherit;text-underline-offset:4px}header{border-bottom:1px solid #ccc;padding:20px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header a{text-decoration:none}header strong{font:700 29px "Libre Baskerville",Georgia,serif}header strong i{color:#991b26;font-style:normal}main{max-width:1130px;margin:auto;padding:40px 22px 85px}main.article{max-width:760px;padding-top:60px}h1,h2,h3{font-family:"Libre Baskerville",Georgia,serif;line-height:1.28;margin:0 0 16px}h1{font-size:clamp(2rem,4vw,3.8rem)}h2{font-size:1.55rem}h3{font-size:1.15rem}p{margin:0 0 14px}small,.muted{color:#666;font-size:13px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:600;color:#991b26}.layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.4fr);gap:30px;margin-top:30px}.panel{padding:24px;border:1px solid #ccc;background:white}.list{list-style:none;padding:0;margin:16px 0}.list li{padding:13px 0;border-top:1px solid #ddd}.list a{text-decoration:none;display:block;font-weight:600}.field{width:100%;border:1px solid #bbb;padding:12px;font:inherit;background:#fdfdfd;color:#232323;border-radius:2px}.field:focus{outline:2px solid #991b26;outline-offset:2px}label{display:block;font-size:13px;font-weight:600;margin:15px 0 6px}textarea{resize:vertical;min-height:110px}textarea.body{min-height:360px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}.button,button{display:inline-block;padding:11px 16px;border:1px solid #333;background:#fff;color:#222;font:600 14px "IBM Plex Sans",Arial,sans-serif;cursor:pointer;text-decoration:none;border-radius:2px}.primary{background:#991b26;color:white;border-color:#991b26}.alert{border-left:3px solid #991b26;padding:12px 15px;background:#fff0f0;margin-bottom:20px}.tag{display:inline-block;font-size:11px;border:1px solid #aaa;padding:1px 7px;margin-top:3px}.login{max-width:520px;margin:40px auto}.cover{width:100%;height:auto;max-height:520px;object-fit:contain;display:block;background:#eee}.article p.body-text{font-size:18px;line-height:1.85;margin:0 0 1.3em;overflow-wrap:anywhere}.article h2{margin-top:42px}.article .deck{font-size:20px;color:#555;margin:28px 0}.article figure{margin:30px 0}.article figcaption{font-size:12px;color:#666;margin-top:7px}footer{border-top:1px solid #ccc;padding:35px 20px;text-align:center;font-size:12px}footer a{margin:0 8px}button:hover,.button:hover{opacity:.83}@media(max-width:750px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.panel{padding:18px}main{padding-top:27px}header strong{font-size:23px}}';
+function html(title:string,body:string,options:{private?:boolean;status?:number;nonce?:string;description?:string;canonical?:string}={}) {
+  const privatePage=options.private!==false; const status=options.status??200;
+  const meta=privatePage?'<meta name="robots" content="noindex,nofollow">':'<meta name="description" content="'+esc(options.description)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(options.description)+'">'+(options.canonical?'<link rel="canonical" href="https://www.onirixa.it'+esc(options.canonical)+'">':'');
+  const csp="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; script-src "+(options.nonce?"'nonce-"+options.nonce+"'":"'none'");
+  return new Response('<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+esc(title)+'</title>'+meta+'<style>'+styles+'</style></head><body>'+body+'</body></html>',{status,headers:{...(privatePage?privateHeaders:commonHeaders),"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":csp,...(!privatePage?{"Cache-Control":"public, max-age=0, s-maxage=30"}:{})}});
+}
+const header='<header><a href="/"><strong>ONIRIXA<i>.</i></strong></a><span class="eyebrow">Area editoriale riservata</span><a href="/">Vedi il sito ↗</a></header>';
+const footer='<footer><a href="/">Homepage</a><a href="/redazione">Redazione</a><a href="/privacy">Privacy</a></footer>';
+function login(message="",status=200) { return html("Accesso redazione — ONIRIXA",header+'<main><section class="panel login"><p class="eyebrow">Accesso riservato</p><h1>Redazione</h1><p>Accedi con la chiave privata del CMS.</p>'+(message?'<p role="alert" class="alert">'+esc(message)+'</p>':'')+'<form method="post" action="/admin/login"><label for="key">Chiave di accesso</label><input id="key" class="field" type="password" name="key" required maxlength="512" autocomplete="current-password"><div class="actions"><button class="primary">Accedi</button></div></form><p class="muted" style="margin-top:18px">Sessione tecnica di durata massima un’ora. Nessun servizio di tracciamento.</p></section></main>'+footer,{status}); }
+function disabled() {return html("CMS non attivo — ONIRIXA",header+'<main><section class="panel login"><h1>Area riservata</h1><p>Il pannello non è ancora attivato. Lo spazio privato e la chiave di accesso devono essere configurati dal titolare.</p><a class="button" href="/">Torna al sito</a></section></main>'+footer,{status:503});}
+function statusFor(a:Article){return !a.live?"Bozza":Date.parse(a.live.publishAt)>Date.now()?"Programmata":"Pubblicata";}
+const script = "const form=document.getElementById(\"editor\");if(form){let busy=false;form.addEventListener(\"submit\",async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.submitter;const output=document.getElementById(\"save-status\");try{output.textContent=\"Salvataggio…\";const data=new FormData(form);data.set(\"intent\",button.value);const datetime=document.getElementById(\"schedule-local\");data.set(\"publishAt\",datetime.value?new Date(datetime.value).toISOString():\"\");const fileInput=document.getElementById(\"cover\");if(fileInput.files.length){output.textContent=\"Preparazione della fotografia…\";const file=fileInput.files[0];if(file.size>12000000)throw Error(\"Immagine troppo grande\");const img=await createImageBitmap(file);const ratio=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement(\"canvas\");canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));const ctx=canvas.getContext(\"2d\");ctx.fillStyle=\"#fff\";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);img.close();const blob=await new Promise(r=>canvas.toBlob(r,\"image/jpeg\",0.84));if(!blob||blob.size>1800000)throw Error(\"Immagine troppo grande\");data.set(\"cover\",new File([blob],\"copertina.jpg\",{type:\"image/jpeg\"}));}const response=await fetch(form.action,{method:\"POST\",body:data,credentials:\"same-origin\"});if(response.ok&&response.redirected&&new URL(response.url).origin===location.origin){location.assign(response.url);return;}output.textContent=response.status===401?\"Sessione scaduta. Copia il testo prima di rientrare.\":\"Salvataggio non riuscito. Verifica campi, foto e data; il testo resta nel modulo.\";}catch{output.textContent=\"Salvataggio non riuscito: il testo resta nel modulo. Riprova.\";}finally{busy=false;}});}";
+function dashboard(state:State,selected?:Article,message="",status=200) {
+  const nonce=random(), draft=selected?.draft;
+  const items=[...state.articles].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).map(a=>'<li><a href="/admin?edit='+esc(a.id)+'">'+esc(a.draft.title)+'</a><span class="tag">'+statusFor(a)+'</span>'+(a.live&&Date.parse(a.live.publishAt)<=Date.now()?' · <a style="display:inline;font-size:12px;text-decoration:underline" href="'+pathFor(a)+'" target="_blank" rel="noreferrer">Apri</a>':'')+'</li>').join("");
+  const val=(name:keyof ArticleVersion)=>esc(draft?.[name]??"");
+  const select=sections.map(x=>'<option'+(x===draft?.category?' selected':'')+'>'+x+'</option>').join("");
+  const panel='<h2>'+(selected?'Modifica articolo':'Nuovo articolo')+'</h2><p class="muted">Le bozze rimangono private. Salvare una bozza non modifica l’articolo già pubblicato.</p><form id="editor" method="post" action="/admin/save" enctype="multipart/form-data"><input type="hidden" name="id" value="'+esc(selected?.id)+'"><input type="hidden" name="updatedAt" value="'+esc(selected?.updatedAt)+'"><label for="title">Titolo</label><input id="title" name="title" class="'+inputStyle+'" maxlength="180" required value="'+val("title")+'"><div class="grid"><div><label for="author">Autore</label><input id="author" name="author" class="field" maxlength="100" required value="'+val("author")+'"></div><div><label for="category">Sezione</label><select class="field" id="category" name="category">'+select+'</select></div></div><label for="excerpt">Sommario</label><textarea class="field" name="excerpt" id="excerpt" maxlength="650" required>'+val("excerpt")+'</textarea><label for="body">Testo dell’articolo</label><textarea class="field body" name="body" id="body" maxlength="60000" required placeholder="Separa i paragrafi con una riga vuota. Usa ## per un sottotitolo.">'+val("body")+'</textarea><label for="cover">Fotografia di copertina (facoltativa)</label>'+(draft?.cover?'<img class="cover" style="max-height:210px" src="/admin/cover?id='+esc(selected?.id)+'" alt="Copertina della bozza"><label><input type="checkbox" name="removeCover" value="1"> Rimuovi copertina dalla bozza</label>':'')+'<input class="field" type="file" id="cover" name="cover" accept="image/jpeg,image/png"><p class="muted" id="upload-status" role="status">La fotografia viene ridimensionata e ricodificata prima dell’invio. Usa solo immagini autorizzate.</p><label for="coverAlt">Descrizione accessibile della fotografia</label><input class="field" id="coverAlt" name="coverAlt" maxlength="250" value="'+val("coverAlt")+'"><label for="coverCredit">Credito / didascalia</label><input class="field" id="coverCredit" name="coverCredit" maxlength="250" value="'+val("coverCredit")+'"><label for="schedule-local">Programma data e ora (fuso orario del dispositivo)</label><input class="field" id="schedule-local" type="datetime-local"><input type="hidden" id="schedule-utc" name="publishAt"><div class="actions"><button name="intent" value="draft">Salva bozza</button><button name="intent" value="publish" class="primary">Pubblica ora</button><button name="intent" value="schedule">Programma</button></div><p id="save-status" role="status" class="muted" style="margin-top:12px"></p></form>'+(selected?.live?'<form method="post" action="/admin/unpublish" class="actions"><input type="hidden" name="id" value="'+esc(selected.id)+'"><input type="hidden" name="updatedAt" value="'+esc(selected.updatedAt)+'"><button>Ritira dalla pubblicazione</button></form>':'');
+  return html("Pannello redazione — ONIRIXA",header+'<main><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:start"><div><p class="eyebrow">CMS</p><h1>Pannello redazione</h1><p class="muted">Scrivi, salva e pubblica senza modificare il codice.</p></div><form method="post" action="/admin/logout"><button>Esci</button></form></div>'+(message?'<p role="status" class="alert">'+esc(message)+'</p>':'')+'<div class="layout"><aside class="panel"><h2>Articoli</h2><a href="/admin" class="button primary">+ Nuovo articolo</a><ul class="list">'+(items||'<li class="muted">Nessun articolo nel nuovo CMS.</li>')+'</ul><p class="muted">Gli articoli antecedenti al CMS restano pubblicati e non vengono modificati da quest’area.</p></aside><section class="panel">'+panel+'</section></div></main>'+footer+'<script nonce="'+nonce+'">'+script+'</script>',{status,nonce});
+}
+// Drop every APPn and COM marker (including metadata between JPEG scans).
+function cleanJpeg(data:Uint8Array) {
+  if(data.length<10||data[0]!==255||data[1]!==216) throw new Error("Formato foto non valido.");
+  const parts:Uint8Array[]=[data.subarray(0,2)]; let p=2,sof=false,ended=false;
+  while(p<data.length) {
+    const start=p; if(data[p++]!==255) throw new Error("JPEG non valido."); while(data[p]===255)p++;
+    const marker=data[p++]; if(marker===217){parts.push(data.subarray(start,p));ended=true;break;}
+    if(p+2>data.length||marker===0||marker===216||(marker>=208&&marker<=215))throw new Error("JPEG non valido.");
+    const len=(data[p]<<8)|data[p+1]; if(len<2||p+len>data.length)throw new Error("JPEG incompleto.");
+    p+=len; if(marker>=192&&marker<=207&&![196,200,204].includes(marker))sof=true;
+    if(!(marker>=224&&marker<=239)&&marker!==254)parts.push(data.subarray(start,p));
+    if(marker===218){const scan=p;while(p<data.length){if(data[p]!==255){p++;continue;}const mark=p;while(data[p]===255)p++;const next=data[p];if(next===0||(next>=208&&next<=215)){p++;continue;}p=mark;break;}parts.push(data.subarray(scan,p));}
+  }
+  if(!ended||!sof)throw new Error("JPEG incompleto.");const size=parts.reduce((n,a)=>n+a.length,0);const out=new Uint8Array(size);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;
+}
+async function onSave(form:FormData) {
+  const {state,etag}=await readState(); const id=field(form,"id",50); let a=state.articles.find(x=>x.id===id);
+  if(id&&(!a||a.updatedAt!==field(form,"updatedAt",50)))throw new Error("L’articolo è stato modificato. Ricarica il pannello prima di salvare.");
+  const title=field(form,"title",180),author=field(form,"author",100),category=field(form,"category",30) as Section,excerpt=field(form,"excerpt",650),body=field(form,"body",60000),coverAlt=field(form,"coverAlt",250),coverCredit=field(form,"coverCredit",250);
+  if(!title||!author||!excerpt||!body||!sections.includes(category))throw new Error("Compila tutti i campi obbligatori.");
+  const intent=field(form,"intent",20);if(!["draft","publish","schedule"].includes(intent))throw new Error("Azione non valida.");
+  let publishAt:string|undefined;if(intent==="publish")publishAt=a?.live&&Date.parse(a.live.publishAt)<=Date.now()?a.live.publishAt:new Date().toISOString();
+  if(intent==="schedule"){const date=Date.parse(field(form,"publishAt",40));if(!Number.isFinite(date)||date<=Date.now())throw new Error("Imposta una data di pubblicazione futura.");publishAt=new Date(date).toISOString();if(a?.live&&Date.parse(a.live.publishAt)<=Date.now())throw new Error("Per programmare un articolo già pubblicato, ritiralo prima dalla pubblicazione.");}
+  if(!a){if(state.articles.length>=250)throw new Error("Limite archivio raggiunto.");const newId=crypto.randomUUID();let slug=slugFor(title);if(state.articles.some(x=>x.slug===slug))slug+="-"+newId.slice(0,8);a={id:newId,slug,updatedAt:"",draft:{title,author,category,excerpt,body,coverAlt,coverCredit}}; state.articles.push(a);}
+  let cover=form.get("removeCover")==="1"?undefined:a.draft.cover;const file=form.get("cover");
+  if(file instanceof File&&file.size){if(file.size>MAX_COVER||file.type!=="image/jpeg")throw new Error("La foto deve essere ricodificata in JPEG e inferiore a 1,8 MB.");if(!coverAlt)throw new Error("Aggiungi una descrizione accessibile della foto.");const bytes=cleanJpeg(new Uint8Array(await file.arrayBuffer()));const pathname="onirixa-cms/media/"+crypto.randomUUID()+".jpg";await put(pathname,new Blob([bytes as BlobPart],{type:"image/jpeg"}),{access:"private",contentType:"image/jpeg",addRandomSuffix:false,allowOverwrite:false,abortSignal:AbortSignal.timeout(12000)});cover=pathname;}
+  if(cover&&!coverAlt)throw new Error("Aggiungi una descrizione accessibile della foto.");a.draft={title,author,category,excerpt,body,cover,coverAlt,coverCredit};a.updatedAt=new Date().toISOString();if(publishAt)a.live={...a.draft,publishAt};await saveState(state,etag);return a;
+}
+function articlePage(a:Article){const v=a.live!;const content=v.body.split(/\n\s*\n/).filter(Boolean).map(block=>block.startsWith("## ")?'<h2>'+esc(block.slice(3).trim())+'</h2>':'<p class="body-text">'+esc(block).replace(/\n/g,"<br>")+'</p>').join("");const date=new Intl.DateTimeFormat("it-IT",{dateStyle:"long",timeZone:"Europe/Rome"}).format(new Date(v.publishAt));return html(v.title+" — ONIRIXA",'<header><a href="/"><strong>ONIRIXA<i>.</i></strong></a><nav><a href="/#cerca">Cerca</a> · <a href="/redazione">Redazione</a></nav></header><main class="article"><a href="/" class="muted">← HOMEPAGE</a><p class="eyebrow" style="margin-top:30px">'+esc(v.category)+' · '+esc(date)+'</p><h1>'+esc(v.title)+'</h1><p class="deck">'+esc(v.excerpt)+'</p><p class="muted">Di '+esc(v.author)+'</p>'+(v.cover?'<figure><img class="cover" src="'+pathFor(a)+'/cover" alt="'+esc(v.coverAlt)+'"><figcaption>'+esc(v.coverCredit)+'</figcaption></figure>':'')+'<article style="margin-top:36px">'+content+'</article></main>'+footer,{private:false,description:v.excerpt,canonical:pathFor(a)});}
+async function coverResponse(pathname:string,priv:boolean){if(!/^onirixa-cms\/media\/[a-f0-9-]{36}\.jpg$/.test(pathname))return new Response(null,{status:404});const result=await get(pathname,{access:"private",abortSignal:AbortSignal.timeout(8000)});if(!result||result.statusCode!==200||!result.stream)return new Response(null,{status:404});return new Response(result.stream,{headers:{...(priv?privateHeaders:commonHeaders),"Content-Type":"image/jpeg",...(!priv?{"Cache-Control":"public,max-age=0,s-maxage=30"}:{})}});}
+export function isCmsPath(path:string){return path==="/admin"||path.startsWith("/admin/")||path==="/api/cms/articles"||path.startsWith("/articolo/cms/");}
+export async function handleCmsRequest(request:Request):Promise<Response>{
+  const url=new URL(request.url),path=url.pathname,method=request.method;
+  const isAdmin=path==="/admin"||path.startsWith("/admin/");
+  if(isAdmin){
+    if(!adminReady())return disabled();
+    if(method==="POST"&&!safeOrigin(request))return new Response("Richiesta non autorizzata",{status:403,headers:privateHeaders});
+    try{
+      if(path==="/admin/login"&&method==="POST"){
+        const form=await limitedForm(request),key=field(form,"key",512);
+        if(!equal(hex(await hash(key)),hex(await hash(secret())))){await new Promise(r=>setTimeout(r,350));return login("Chiave non valida.",401);}
+        return redirect("/admin",await newCookie());
+      }
+      if(path==="/admin/logout"&&method==="POST")return redirect("/admin",clearCookie);
+      if(!(await validSession(request)))return method==="GET"?login():new Response("Accesso richiesto",{status:401,headers:privateHeaders});
+      if(path==="/admin"&&method==="GET"){const {state}=await readState();const selected=state.articles.find(a=>a.id===url.searchParams.get("edit"));const message=url.searchParams.get("saved")==="1"?"Modifiche salvate.":"";return dashboard(state,selected,message);}
+      if(path==="/admin/cover"&&method==="GET"){const {state}=await readState();const selected=state.articles.find(a=>a.id===url.searchParams.get("id"));return selected?.draft.cover?coverResponse(selected.draft.cover,true):new Response(null,{status:404,headers:privateHeaders});}
+      if(path==="/admin/save"&&method==="POST"){const form=await limitedForm(request);try{const a=await onSave(form);return redirect("/admin?edit="+a.id+"&saved=1");}catch{const {state}=await readState();const selected=state.articles.find(a=>a.id===form.get("id"));return dashboard(state,selected,"Salvataggio non riuscito: verifica i campi, la data, la foto e che l’articolo non sia stato modificato in un’altra sessione.",400);}}
+      if(path==="/admin/unpublish"&&method==="POST"){const form=await limitedForm(request);const {state,etag}=await readState();const a=state.articles.find(x=>x.id===field(form,"id",50));if(!a||a.updatedAt!==field(form,"updatedAt",50))return dashboard(state,a,"Ricarica il pannello prima di modificare.",409);delete a.live;a.updatedAt=new Date().toISOString();await saveState(state,etag);return redirect("/admin?edit="+a.id+"&saved=1");}
+      return new Response("Pagina non trovata",{status:404,headers:privateHeaders});
+    }catch{return html("Errore — ONIRIXA",header+'<main><p>Operazione non riuscita. Riprova senza inserire dati riservati in servizi esterni.</p><a href="/admin">Torna al pannello</a></main>'+footer,{status:503});}
+  }
+  if(method!=="GET"&&method!=="HEAD")return new Response(null,{status:405,headers:commonHeaders});
+  // A published-only projection. Neither drafts nor private Blob URLs are returned.
+  if(path==="/api/cms/articles"){
+    const headers={...commonHeaders,"Cache-Control":"public, max-age=0, s-maxage=30"};
+    if(!storageReady())return Response.json([],{headers});
+    try{const {state}=await readState();return Response.json(publicArticles(state).map(a=>{const v=a.live!;return {id:a.slug,title:v.title,author:v.author,category:v.category,excerpt:v.excerpt,publishedAt:v.publishAt.slice(0,10),date:new Intl.DateTimeFormat("it-IT",{dateStyle:"long",timeZone:"Europe/Rome"}).format(new Date(v.publishAt)),href:pathFor(a),cover:v.cover?pathFor(a)+"/cover":undefined,coverAlt:v.coverAlt};}),{headers});}catch{return Response.json([],{status:503,headers:{...commonHeaders,"Cache-Control":"no-store"}});}
+  }
+  if(!storageReady())return new Response("Articolo non trovato",{status:404,headers:commonHeaders});
+  try{const match=path.match(/^\/articolo\/cms\/([a-z0-9-]{1,110})(\/cover)?$/);if(!match)return new Response(null,{status:404,headers:commonHeaders});const {state}=await readState();const a=publicArticles(state).find(x=>x.slug===match[1]);if(!a)return new Response("Articolo non trovato",{status:404,headers:commonHeaders});if(match[2])return a.live!.cover?coverResponse(a.live!.cover,false):new Response(null,{status:404,headers:commonHeaders});return articlePage(a);}catch{return new Response("Temporaneamente non disponibile",{status:503,headers:commonHeaders});}
+}

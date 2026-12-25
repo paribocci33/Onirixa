@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import aiCover from "@/assets/onirixa/ai-reader-cover.jpg";
 import bocciataCover from "@/assets/onirixa/la-bocciata-cover.jpeg";
 import icecubeCover from "@/assets/onirixa/icecube-south-pole.jpg";
@@ -45,20 +45,7 @@ type Article = {
   publishedAt: string;
   title: string;
   excerpt: string;
-  href?:
-    | "/articolo/la-bocciata"
-    | "/articolo/corsa-ai-conto"
-    | "/articolo/nobel-halzen"
-    | "/articolo/trump-diesel-russo"
-    | "/articolo/francia-spesa-pubblica"
-    | "/articolo/gli-studenti-hanno-vinto"
-    | "/articolo/paraguay-nel-caos"
-    | "/articolo/g7-parigi"
-    | "/articolo/europa-intelligenza-artificiale"
-    | "/articolo/nvidia-oltre-huang"
-    | "/articolo/macron-corp"
-    | "/articolo/essere-cristiani-a-betlemme"
-    | "/articolo/la-fede-oltre-il-muro";
+  href?: string;
   cover?: string;
   coverAlt?: string;
   readingTime?: string;
@@ -311,7 +298,7 @@ const sectionByCategory: Record<string, SectionId> = {
 const sortedArticles = [...articles].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
 );
-const featured = sortedArticles.find((article) => article.href);
+
 
 function sectionForArticle(article: Article): SectionId {
   const category = article.category.trim();
@@ -342,7 +329,7 @@ function ArticlePreview({ article }: { article: Article }) {
       id={article.id && !sections.some((section) => section.id === article.id) ? article.id : undefined}
       className="scroll-mt-8 border-b border-border py-10 sm:py-14"
     >
-      {article.href ? <Link to={article.href} className="group block">{content}</Link> : content}
+      {article.href ? <a href={article.href} className="group block">{content}</a> : content}
     </article>
   );
 }
@@ -351,10 +338,10 @@ function normalizeSearch(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-function EditorialSearch() {
+function EditorialSearch({ catalog }: { catalog: Article[] }) {
   const [query, setQuery] = useState("");
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
-  const results = terms.length ? sortedArticles.filter((article) => {
+  const results = terms.length ? catalog.filter((article) => {
     if (!article.href) return false;
     const haystack = normalizeSearch([article.title, article.excerpt, article.category, article.author ?? "", sectionForArticle(article)].join(" "));
     return terms.every((term) => haystack.includes(term));
@@ -371,11 +358,11 @@ function EditorialSearch() {
         <p className="font-sans text-xs text-muted-foreground">{results.length === 1 ? "1 articolo trovato" : results.length + " articoli trovati"}</p>
         {results.length === 0 ? <p className="mt-3 font-sans text-sm">Nessun risultato. Prova con un’altra parola chiave.</p> : <ul className="mt-3 divide-y divide-border">
           {results.map((article) => <li key={article.href} className="py-4">
-            <Link to={article.href ?? "/"} className="group block">
+            <a href={article.href ?? "/"} className="group block">
               <p className="font-sans text-[10px] uppercase tracking-wide text-muted-foreground">{article.category} · {article.date}{article.author ? " · " + article.author : ""}</p>
               <h3 className="mt-2 font-display text-lg font-bold underline-offset-4 group-hover:underline">{article.title}</h3>
               <p className="mt-1 font-sans text-sm leading-relaxed text-muted-foreground">{article.excerpt}</p>
-            </Link>
+            </a>
           </li>)}
         </ul>}
       </div>}
@@ -384,6 +371,21 @@ function EditorialSearch() {
 }
 
 function Index() {
+  const [cmsArticles, setCmsArticles] = useState<Article[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    // Same-origin, public metadata only. No draft content, cookies or external trackers.
+    fetch("/api/cms/articles", { signal: controller.signal, credentials: "omit" })
+      .then(async (response) => response.ok ? response.json() : [])
+      .then((data: unknown) => {
+        if (!Array.isArray(data)) return;
+        const valid = data.filter((a): a is Article => a && typeof a.title === "string" && typeof a.author === "string" && typeof a.excerpt === "string" && typeof a.date === "string" && typeof a.publishedAt === "string" && typeof a.category === "string" && typeof a.href === "string" && /^\/articolo\/cms\/[a-z0-9-]{1,110}$/.test(a.href));
+        setCmsArticles(valid.map(a => ({...a, id: "cms-" + a.id, cover: a.cover === a.href + "/cover" ? a.cover : undefined})));
+      }).catch(() => { /* Keep the established editorial archive available. */ });
+    return () => controller.abort();
+  }, []);
+  const catalog = [...cmsArticles, ...sortedArticles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const featured = catalog.find(article => article.href);
   if (!featured) return null;
 
   return (
@@ -391,7 +393,7 @@ function Index() {
       <EditorialHeader />
 
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
-        <EditorialSearch />
+        <EditorialSearch catalog={catalog} />
         <section
           id="in-evidenza"
           aria-labelledby="featured-title"
@@ -401,7 +403,7 @@ function Index() {
             In evidenza
           </p>
 
-          <Link to={featured.href ?? "/"} className="group block">
+          <a href={featured.href ?? "/"} className="group block">
             <div>
               {featured.category === "La bocciata" && (
                 <p className="mb-5 font-display text-2xl font-bold sm:text-3xl">
@@ -456,11 +458,11 @@ function Index() {
                 />
               </div>
             )}
-          </Link>
+          </a>
         </section>
 
         {sections.map((section) => {
-          const sectionArticles = sortedArticles.filter((article) => sectionForArticle(article) === section.id);
+          const sectionArticles = catalog.filter((article) => sectionForArticle(article) === section.id);
           return (
             <section
               key={section.id}

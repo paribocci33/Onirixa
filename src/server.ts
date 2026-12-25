@@ -47,6 +47,11 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const path = new URL(request.url).pathname;
+      if (path === "/admin" || path.startsWith("/admin/") || path === "/api/cms/articles" || path.startsWith("/articolo/cms/")) {
+        const { handleCmsRequest } = await import("./lib/cms.server");
+        return await handleCmsRequest(request);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
