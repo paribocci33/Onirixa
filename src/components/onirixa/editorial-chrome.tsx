@@ -4,7 +4,6 @@ export const editorialSections = [
   { id: "esteri", label: "Esteri" },
   { id: "tecnologia", label: "Tecnologia" },
   { id: "economia", label: "Economia" },
-  { id: "cultura", label: "Cultura" },
   { id: "opinioni", label: "Opinioni" },
   { id: "reportage", label: "Reportage" },
 ] as const;
@@ -35,7 +34,7 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
         <Link to="/" aria-label="Onirixa, homepage"><Wordmark /></Link>
         <p className="mt-7 font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Idee sul presente</p>
         <p className="mt-10 max-w-xl font-display text-xl leading-relaxed text-foreground sm:text-2xl">
-          Una rivista indipendente per leggere il mondo, la tecnologia, l’economia e la cultura con più tempo e meno rumore.
+          Una rivista indipendente per leggere il mondo, la tecnologia e l’economia con più tempo e meno rumore.
         </p>
       </div>
       <nav aria-label="Sezioni" className="border-y border-border">
