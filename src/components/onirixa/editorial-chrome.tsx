@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 
-const navItems = [
-  { label: "Società", href: "/#societa" },
-  { label: "Tecnologia", href: "/#tecnologia" },
-  { label: "Lavoro", href: "/#lavoro" },
-  { label: "Milano", href: "/#milano" },
-  { label: "Cultura", href: "/#cultura" },
-];
+export const editorialSections = [
+  { id: "societa", label: "Società" },
+  { id: "esteri", label: "Esteri" },
+  { id: "tecnologia", label: "Tecnologia" },
+  { id: "economia", label: "Economia" },
+  { id: "cultura", label: "Cultura" },
+  { id: "opinioni", label: "Opinioni" },
+  { id: "reportage", label: "Reportage" },
+] as const;
 
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
@@ -34,13 +36,13 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
         <Link to="/" aria-label="Onirixa, homepage"><Wordmark /></Link>
         <p className="mt-7 font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Idee sul presente</p>
         <p className="mt-10 max-w-xl font-display text-xl leading-relaxed text-foreground sm:text-2xl">
-          Una rivista indipendente per leggere tecnologia, società, lavoro e cultura con più tempo e meno rumore.
+          Una rivista indipendente per leggere società, mondo, tecnologia, economia e cultura con più tempo e meno rumore.
         </p>
       </div>
       <nav aria-label="Sezioni" className="border-y border-border">
-        <div className="mx-auto flex max-w-5xl gap-6 overflow-x-auto whitespace-nowrap py-4 sm:justify-center sm:gap-9">
-          {navItems.map((item) => (
-            <Link key={item.label} to={item.href} className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">
+        <div className="mx-auto flex max-w-5xl flex-wrap justify-center gap-x-5 gap-y-3 py-4 sm:gap-x-7 lg:gap-x-9">
+          {editorialSections.map((item) => (
+            <Link key={item.id} to="/" hash={item.id} className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">
               {item.label}
             </Link>
           ))}
