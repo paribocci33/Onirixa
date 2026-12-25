@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "ONIRIXA è una rivista editoriale indipendente dedicata a società, esteri, tecnologia, economia, cultura, opinioni e reportage.",
+          "ONIRIXA è una rivista editoriale indipendente dedicata a esteri, tecnologia, economia, cultura, opinioni e reportage.",
       },
       { property: "og:title", content: "ONIRIXA — Idee sul presente" },
       {
@@ -217,7 +217,7 @@ const articles: Article[] = [
       "L'IceCube Laboratory al Polo Sud di notte, sotto la Via Lattea e l'aurora australe",
   },
   {
-    id: "societa",
+    id: "dai-ciampi-boys",
     category: "La bocciata",
     date: "2 ottobre 2026",
     publishedAt: "2026-10-02",
@@ -286,29 +286,12 @@ const articles: Article[] = [
       "Perché misurare il tempo non significa rendere il lavoro migliore, né comprendere ciò che produce davvero valore.",
   },
   {
-    id: "milano",
-    category: "Milano",
-    date: "30 agosto 2026",
-    publishedAt: "2026-08-30",
-    title: "La città che ha imparato a respirare",
-    excerpt:
-      "Strade, verde e tempo: la nuova geografia urbana di Milano raccontata da chi la attraversa ogni giorno.",
-  },
-  {
     category: "Economia locale",
     date: "22 agosto 2026",
     publishedAt: "2026-08-22",
     title: "Botteghe: l’economia che non si fa online",
     excerpt:
       "Le piccole imprese che stanno riscrivendo i quartieri, lontano dalle retoriche della città vetrina.",
-  },
-  {
-    category: "Innovazione urbana",
-    date: "14 agosto 2026",
-    publishedAt: "2026-08-14",
-    title: "Innovation district: oltre la vetrina",
-    excerpt:
-      "Quello che cambia davvero nei quartieri in trasformazione, tra investimenti, spazi pubblici e nuove disuguaglianze.",
   },
   {
     id: "cultura",
@@ -331,7 +314,6 @@ const articles: Article[] = [
 
 // Each article has a main home section; an explicit section overrides its editorial category.
 const sectionByCategory: Record<string, SectionId> = {
-  Società: "societa",
   Esteri: "esteri",
   Geopolitica: "esteri",
   Tecnologia: "tecnologia",
@@ -342,8 +324,6 @@ const sectionByCategory: Record<string, SectionId> = {
   "Economia locale": "economia",
   Cultura: "cultura",
   Media: "cultura",
-  Milano: "societa",
-  "Innovazione urbana": "societa",
   Opinioni: "opinioni",
   Editoriali: "opinioni",
   "La bocciata": "opinioni",
@@ -360,7 +340,7 @@ const sortedArticles = [...articles].sort((a, b) =>
 const featured = sortedArticles.find((article) => article.href);
 
 function sectionForArticle(article: Article): SectionId {
-  return article.section ?? sectionByCategory[article.category] ?? "societa";
+  return article.section ?? sectionByCategory[article.category] ?? "cultura";
 }
 
 function ArticlePreview({ article }: { article: Article }) {
