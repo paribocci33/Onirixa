@@ -32,7 +32,18 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const sections = [
+  { id: "societa", label: "Società" },
+  { id: "tecnologia", label: "Tecnologia" },
+  { id: "lavoro", label: "Lavoro" },
+  { id: "milano", label: "Milano" },
+  { id: "cultura", label: "Cultura" },
+] as const;
+
+type SectionId = (typeof sections)[number]["id"];
+
 type Article = {
+  section?: SectionId;
   id?: string;
   category: string;
   date: string;
@@ -87,6 +98,7 @@ const articles: Article[] = [
   },
   {
     id: "macron-corp",
+    section: "tecnologia",
     category: "La bocciata",
     date: "19 dicembre 2026",
     publishedAt: "2026-12-19",
@@ -100,6 +112,7 @@ const articles: Article[] = [
   },
   {
     id: "nvidia-huang",
+    section: "tecnologia",
     category: "Economia",
     date: "24 novembre 2026",
     publishedAt: "2026-11-24",
@@ -273,6 +286,7 @@ const articles: Article[] = [
   },
   {
     category: "Analisi",
+    section: "lavoro",
     date: "5 settembre 2026",
     publishedAt: "2026-09-05",
     title: "Produttività: la parola più abusata del decennio",
@@ -323,23 +337,71 @@ const articles: Article[] = [
   },
 ];
 
+// Each article has a main home section; an explicit section overrides its editorial category.
+const sectionByCategory: Record<string, SectionId> = {
+  "Speciale Natale 2026": "societa",
+  "La bocciata": "societa",
+  Esteri: "societa",
+  Economia: "societa",
+  Tecnologia: "tecnologia",
+  Scienza: "tecnologia",
+  Digitale: "tecnologia",
+  Lavoro: "lavoro",
+  Milano: "milano",
+  "Economia locale": "milano",
+  "Innovazione urbana": "milano",
+  Cultura: "cultura",
+  Media: "cultura",
+};
+
 const sortedArticles = [...articles].sort((a, b) =>
   b.publishedAt.localeCompare(a.publishedAt),
 );
-
 const featured = sortedArticles.find((article) => article.href);
-const latest = sortedArticles.filter((article) => article !== featured);
+
+function sectionForArticle(article: Article): SectionId {
+  return article.section ?? sectionByCategory[article.category] ?? "societa";
+}
+
+function ArticlePreview({ article }: { article: Article }) {
+  const content = (
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        <span className={article.category === "La bocciata" ? "font-display text-lg font-bold normal-case text-foreground" : undefined}>
+          {article.category}
+        </span>
+        <span aria-hidden="true">·</span>
+        <time dateTime={article.publishedAt}>{article.date}</time>
+        {!article.href && <><span aria-hidden="true">·</span><span>Solo anteprima</span></>}
+      </div>
+      <h3 className="mt-4 max-w-[25ch] text-balance font-display text-[clamp(1.8rem,5vw,2.75rem)] font-bold leading-[1.15] decoration-1 underline-offset-8 group-hover:underline">
+        {article.title}
+      </h3>
+      <p className="mt-4 max-w-2xl font-sans text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+        {article.excerpt}
+      </p>
+    </>
+  );
+  return (
+    <article
+      id={article.id && !sections.some((section) => section.id === article.id) ? article.id : undefined}
+      className="scroll-mt-8 border-b border-border py-10 sm:py-14"
+    >
+      {article.href ? <Link to={article.href} className="group block">{content}</Link> : content}
+    </article>
+  );
+}
 
 function Index() {
   if (!featured) return null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div id="inizio" className="min-h-screen bg-background text-foreground">
       <EditorialHeader />
 
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
         <section
-          id={featured.id}
+          id="in-evidenza"
           aria-labelledby="featured-title"
           className="scroll-mt-8"
         >
@@ -405,83 +467,31 @@ function Index() {
           </Link>
         </section>
 
-        <section
-          aria-labelledby="latest-title"
-          className="mt-24 sm:mt-32"
-        >
-          <div className="border-b border-foreground pb-4">
-            <h2
-              id="latest-title"
-              className="font-sans text-[11px] font-medium uppercase tracking-[0.18em]"
+        {sections.map((section) => {
+          const sectionArticles = sortedArticles.filter((article) => sectionForArticle(article) === section.id);
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              aria-labelledby={section.id + "-title"}
+              className="mt-24 scroll-mt-8 sm:mt-32"
             >
-              Ultimi articoli
-            </h2>
-          </div>
-
-          <div>
-            {latest.map((article) => (
-              <article
-                key={article.title}
-                id={article.id}
-                className="scroll-mt-8 border-b border-border py-10 sm:py-14"
-              >
-                {"href" in article && article.href ? (
-                  <Link to={article.href} className="group block">
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 font-sans text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                      <span
-                        className={
-                          article.category === "La bocciata"
-                            ? "font-display text-lg font-bold normal-case text-foreground"
-                            : undefined
-                        }
-                      >
-                        {article.category}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={article.publishedAt}>
-                        {article.date}
-                      </time>
-                    </div>
-
-                    <h3 className="mt-4 max-w-[25ch] text-balance font-display text-[clamp(1.8rem,5vw,2.75rem)] font-bold leading-[1.15] decoration-1 underline-offset-8 group-hover:underline">
-                      {article.title}
-                    </h3>
-
-                    <p className="mt-4 max-w-2xl font-sans text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                      {article.excerpt}
-                    </p>
-                  </Link>
-                ) : (
-                  <>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 font-sans text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                      <span
-                        className={
-                          article.category === "La bocciata"
-                            ? "font-display text-lg font-bold normal-case text-foreground"
-                            : undefined
-                        }
-                      >
-                        {article.category}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={article.publishedAt}>
-                        {article.date}
-                      </time>
-                    </div>
-
-                    <h3 className="mt-4 max-w-[25ch] text-balance font-display text-[clamp(1.8rem,5vw,2.75rem)] font-bold leading-[1.15]">
-                      {article.title}
-                    </h3>
-
-                    <p className="mt-4 max-w-2xl font-sans text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-                      {article.excerpt}
-                    </p>
-                  </>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
+              <div className="flex items-end justify-between gap-4 border-b border-foreground pb-4">
+                <h2 id={section.id + "-title"} className="font-display text-3xl font-bold leading-tight sm:text-4xl">
+                  {section.label}
+                </h2>
+                <a href="#inizio" className="shrink-0 font-sans text-[10px] uppercase tracking-wide text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Menu ↑</a>
+              </div>
+              {sectionArticles.length > 0 ? (
+                <div>
+                  {sectionArticles.map((article) => <ArticlePreview key={article.title} article={article} />)}
+                </div>
+              ) : (
+                <p className="py-10 font-sans text-sm leading-relaxed text-muted-foreground">Non ci sono ancora articoli in questa sezione.</p>
+              )}
+            </section>
+          );
+        })}
       </main>
 
       <EditorialFooter />
