@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
 export const editorialSections = [
-  { id: "societa", label: "Società" },
   { id: "esteri", label: "Esteri" },
   { id: "tecnologia", label: "Tecnologia" },
   { id: "economia", label: "Economia" },
@@ -36,7 +35,7 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
         <Link to="/" aria-label="Onirixa, homepage"><Wordmark /></Link>
         <p className="mt-7 font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">Idee sul presente</p>
         <p className="mt-10 max-w-xl font-display text-xl leading-relaxed text-foreground sm:text-2xl">
-          Una rivista indipendente per leggere società, mondo, tecnologia, economia e cultura con più tempo e meno rumore.
+          Una rivista indipendente per leggere il mondo, la tecnologia, l’economia e la cultura con più tempo e meno rumore.
         </p>
       </div>
       <nav aria-label="Sezioni" className="border-y border-border">
