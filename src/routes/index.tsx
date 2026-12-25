@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import aiCover from "@/assets/onirixa/ai-reader-cover.jpg";
 import bocciataCover from "@/assets/onirixa/la-bocciata-cover.jpeg";
@@ -346,6 +347,42 @@ function ArticlePreview({ article }: { article: Article }) {
   );
 }
 
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function EditorialSearch() {
+  const [query, setQuery] = useState("");
+  const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
+  const results = terms.length ? sortedArticles.filter((article) => {
+    if (!article.href) return false;
+    const haystack = normalizeSearch([article.title, article.excerpt, article.category, article.author ?? "", sectionForArticle(article)].join(" "));
+    return terms.every((term) => haystack.includes(term));
+  }) : [];
+  return (
+    <section id="cerca" aria-labelledby="search-title" className="mb-16 scroll-mt-8 border-b border-border pb-9 sm:mb-20">
+      <h2 id="search-title" className="font-display text-2xl font-bold sm:text-3xl">Cerca negli articoli</h2>
+      <form role="search" className="mt-4 flex flex-wrap items-stretch gap-2" onSubmit={(event) => event.preventDefault()}>
+        <label htmlFor="article-search" className="sr-only">Titolo, argomento, autore o categoria</label>
+        <input id="article-search" className="min-w-0 flex-1 border border-border bg-background px-4 py-3 font-sans text-sm outline-none focus:border-foreground focus:ring-1 focus:ring-foreground" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Titolo, argomento, autore…" autoComplete="off" maxLength={120} />
+        {query && <button type="button" className="border border-border px-4 font-sans text-xs hover:border-foreground" onClick={() => setQuery("")}>Cancella</button>}
+      </form>
+      {terms.length > 0 && <div className="mt-5" aria-live="polite">
+        <p className="font-sans text-xs text-muted-foreground">{results.length === 1 ? "1 articolo trovato" : results.length + " articoli trovati"}</p>
+        {results.length === 0 ? <p className="mt-3 font-sans text-sm">Nessun risultato. Prova con un’altra parola chiave.</p> : <ul className="mt-3 divide-y divide-border">
+          {results.map((article) => <li key={article.href} className="py-4">
+            <Link to={article.href ?? "/"} className="group block">
+              <p className="font-sans text-[10px] uppercase tracking-wide text-muted-foreground">{article.category} · {article.date}{article.author ? " · " + article.author : ""}</p>
+              <h3 className="mt-2 font-display text-lg font-bold underline-offset-4 group-hover:underline">{article.title}</h3>
+              <p className="mt-1 font-sans text-sm leading-relaxed text-muted-foreground">{article.excerpt}</p>
+            </Link>
+          </li>)}
+        </ul>}
+      </div>}
+    </section>
+  );
+}
+
 function Index() {
   if (!featured) return null;
 
@@ -354,6 +391,7 @@ function Index() {
       <EditorialHeader />
 
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-14 sm:px-8 sm:pt-20">
+        <EditorialSearch />
         <section
           id="in-evidenza"
           aria-labelledby="featured-title"
