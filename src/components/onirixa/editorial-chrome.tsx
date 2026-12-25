@@ -24,6 +24,7 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
           <Link to="/" aria-label="Onirixa, homepage"><Wordmark compact /></Link>
           <nav aria-label="Navigazione" className="flex flex-wrap justify-end gap-x-4 gap-y-2">
             <Link to="/" hash="cerca" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Cerca</Link>
+            <a href="/dossier" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Dossier</a>
             <a href="/redazione" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Redazione</a>
           </nav>
         </div>
@@ -48,7 +49,8 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
             </Link>
           ))}
           <Link to="/" hash="cerca" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Cerca</Link>
-          <a href="/redazione" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Redazione</a>
+          <a href="/dossier" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Dossier</a>
+            <a href="/redazione" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Redazione</a>
         </div>
       </nav>
     </header>
@@ -62,6 +64,7 @@ export function EditorialFooter() {
         <Link to="/" aria-label="Onirixa, homepage"><Wordmark compact /></Link>
         <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Idee sul presente</p>
         <div className="mt-9 flex flex-wrap justify-center gap-x-7 gap-y-3 font-sans text-xs text-muted-foreground">
+          <a className="transition-colors hover:text-foreground" href="/dossier">Dossier</a>
           <a className="transition-colors hover:text-foreground" href="/redazione">Redazione</a>
           <Link to="/" hash="cerca" className="transition-colors hover:text-foreground">Cerca</Link>
           <a className="transition-colors hover:text-foreground" href="mailto:redazione@onirixa.it">Contatti</a>

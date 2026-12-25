@@ -48,6 +48,19 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const path = new URL(request.url).pathname;
+      if (path === "/social-card.png" && ["GET", "HEAD"].includes(request.method)) {
+        const { socialCard } = await import("./lib/editorial-seo.server");
+        return socialCard();
+      }
+      if (path === "/sitemap.xml" && ["GET", "HEAD"].includes(request.method)) {
+        const { sitemap } = await import("./lib/editorial-seo.server");
+        const { publishedCatalog } = await import("./lib/cms.server");
+        return sitemap(await publishedCatalog());
+      }
+      if (path === "/dossier" || path.startsWith("/dossier/")) {
+        const { publishedDossierResponse } = await import("./lib/cms.server");
+        return publishedDossierResponse(request);
+      }
       if (path === "/admin" || path.startsWith("/admin/") || path === "/api/cms/articles" || path.startsWith("/articolo/cms/")) {
         const { handleCmsRequest } = await import("./lib/cms.server");
         return await handleCmsRequest(request);
@@ -60,7 +73,12 @@ export default {
       }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const normalized = await normalizeCatastrophicSsrResponse(response);
+      if (request.method === "GET" && (path === "/" || path === "/redazione" || path === "/privacy" || /^\/articolo\/[a-z0-9-]+$/.test(path))) {
+        const { enhanceSeo } = await import("./lib/editorial-seo.server");
+        return enhanceSeo(normalized, path, request.method);
+      }
+      return normalized;
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {
