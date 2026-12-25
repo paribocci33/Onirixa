@@ -313,7 +313,8 @@ const sortedArticles = [...articles].sort((a, b) =>
 const featured = sortedArticles.find((article) => article.href);
 
 function sectionForArticle(article: Article): SectionId {
-  return article.section ?? sectionByCategory[article.category] ?? "opinioni";
+  const category = article.category.trim();
+  return article.section ?? sectionByCategory[category] ?? (category.startsWith("Speciale ") ? "reportage" : "opinioni");
 }
 
 function ArticlePreview({ article }: { article: Article }) {
