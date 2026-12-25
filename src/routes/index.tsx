@@ -8,7 +8,7 @@ import paraguayCover from "@/assets/onirixa/paraguay-tanques.jpg";
 import g7Cover from "@/assets/onirixa/g7-parigi-rubio.jpg";
 import europaAiCover from "@/assets/onirixa/europa-ai.jpg";
 import nvidiaCover from "@/assets/onirixa/nvidia-huang.jpg";
-import { EditorialFooter, EditorialHeader } from "@/components/onirixa/editorial-chrome";
+import { EditorialFooter, EditorialHeader, editorialSections } from "@/components/onirixa/editorial-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "ONIRIXA è una rivista editoriale indipendente dedicata a società, tecnologia, lavoro, Milano e cultura.",
+          "ONIRIXA è una rivista editoriale indipendente dedicata a società, esteri, tecnologia, economia, cultura, opinioni e reportage.",
       },
       { property: "og:title", content: "ONIRIXA — Idee sul presente" },
       {
@@ -32,13 +32,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const sections = [
-  { id: "societa", label: "Società" },
-  { id: "tecnologia", label: "Tecnologia" },
-  { id: "lavoro", label: "Lavoro" },
-  { id: "milano", label: "Milano" },
-  { id: "cultura", label: "Cultura" },
-] as const;
+const sections = editorialSections;
 
 type SectionId = (typeof sections)[number]["id"];
 
@@ -98,7 +92,6 @@ const articles: Article[] = [
   },
   {
     id: "macron-corp",
-    section: "tecnologia",
     category: "La bocciata",
     date: "19 dicembre 2026",
     publishedAt: "2026-12-19",
@@ -112,7 +105,6 @@ const articles: Article[] = [
   },
   {
     id: "nvidia-huang",
-    section: "tecnologia",
     category: "Economia",
     date: "24 novembre 2026",
     publishedAt: "2026-11-24",
@@ -286,7 +278,7 @@ const articles: Article[] = [
   },
   {
     category: "Analisi",
-    section: "lavoro",
+    section: "economia",
     date: "5 settembre 2026",
     publishedAt: "2026-09-05",
     title: "Produttività: la parola più abusata del decennio",
@@ -339,19 +331,27 @@ const articles: Article[] = [
 
 // Each article has a main home section; an explicit section overrides its editorial category.
 const sectionByCategory: Record<string, SectionId> = {
-  "Speciale Natale 2026": "societa",
-  "La bocciata": "societa",
-  Esteri: "societa",
-  Economia: "societa",
+  Società: "societa",
+  Esteri: "esteri",
+  Geopolitica: "esteri",
   Tecnologia: "tecnologia",
   Scienza: "tecnologia",
   Digitale: "tecnologia",
-  Lavoro: "lavoro",
-  Milano: "milano",
-  "Economia locale": "milano",
-  "Innovazione urbana": "milano",
+  Economia: "economia",
+  Lavoro: "economia",
+  "Economia locale": "economia",
   Cultura: "cultura",
   Media: "cultura",
+  Milano: "societa",
+  "Innovazione urbana": "societa",
+  Opinioni: "opinioni",
+  Editoriali: "opinioni",
+  "La bocciata": "opinioni",
+  Reportage: "reportage",
+  Interviste: "reportage",
+  Inchieste: "reportage",
+  Speciali: "reportage",
+  "Speciale Natale 2026": "reportage",
 };
 
 const sortedArticles = [...articles].sort((a, b) =>
