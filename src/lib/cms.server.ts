@@ -28,7 +28,9 @@ function equal(a: string, b: string) {
   return diff === 0;
 }
 function secret() { const key = process.env.ONIRIXA_ADMIN_KEY || ""; return key.length >= 32 ? key : ""; }
-function storageReady() { return Boolean(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN); }
+// Vercel Functions can supply the rotating OIDC token via the request context.
+// The Blob SDK authenticates every private operation; do not require a static env token.
+function storageReady() { return Boolean(process.env.BLOB_STORE_ID); }
 function adminReady() { return Boolean(secret() && storageReady()); }
 async function signature(payload: string) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
