@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "ONIRIXA è una rivista editoriale indipendente dedicata a esteri, tecnologia, economia, cultura, opinioni e reportage.",
+          "ONIRIXA è una rivista editoriale indipendente dedicata a esteri, tecnologia, economia, opinioni e reportage.",
       },
       { property: "og:title", content: "ONIRIXA — Idee sul presente" },
       {
@@ -252,14 +252,6 @@ const articles: Article[] = [
       "Come il machine learning sta ridefinendo il tono delle conversazioni digitali, e cosa perdiamo quando una macchina impara a rassicurarci.",
   },
   {
-    category: "Media",
-    date: "19 settembre 2026",
-    publishedAt: "2026-09-19",
-    title: "Lo smartphone diventa una camera oscura",
-    excerpt:
-      "Il ritorno della fotografia analogica nelle mani di una generazione cresciuta dentro gli schermi.",
-  },
-  {
     category: "Digitale",
     date: "15 settembre 2026",
     publishedAt: "2026-09-15",
@@ -293,23 +285,6 @@ const articles: Article[] = [
     excerpt:
       "Le piccole imprese che stanno riscrivendo i quartieri, lontano dalle retoriche della città vetrina.",
   },
-  {
-    id: "cultura",
-    category: "Cultura",
-    date: "8 agosto 2026",
-    publishedAt: "2026-08-08",
-    title: "Il libro che ci aiuta a leggere il presente",
-    excerpt:
-      "Storie e idee che continuano a parlarci anche fuori dalla pagina e oltre il tempo della novità.",
-  },
-  {
-    category: "Media",
-    date: "1 agosto 2026",
-    publishedAt: "2026-08-01",
-    title: "Perché i media che amiamo stanno cambiando",
-    excerpt:
-      "Tra streaming, carta e parola: i nuovi linguaggi della cultura e le abitudini che trasformano il nostro sguardo.",
-  },
 ];
 
 // Each article has a main home section; an explicit section overrides its editorial category.
@@ -322,8 +297,6 @@ const sectionByCategory: Record<string, SectionId> = {
   Economia: "economia",
   Lavoro: "economia",
   "Economia locale": "economia",
-  Cultura: "cultura",
-  Media: "cultura",
   Opinioni: "opinioni",
   Editoriali: "opinioni",
   "La bocciata": "opinioni",
@@ -340,7 +313,7 @@ const sortedArticles = [...articles].sort((a, b) =>
 const featured = sortedArticles.find((article) => article.href);
 
 function sectionForArticle(article: Article): SectionId {
-  return article.section ?? sectionByCategory[article.category] ?? "cultura";
+  return article.section ?? sectionByCategory[article.category] ?? "opinioni";
 }
 
 function ArticlePreview({ article }: { article: Article }) {
