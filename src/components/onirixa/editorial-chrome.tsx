@@ -58,7 +58,8 @@ export function EditorialFooter() {
         <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Idee sul presente</p>
         <div className="mt-9 flex flex-wrap justify-center gap-x-7 gap-y-3 font-sans text-xs text-muted-foreground">
           <a className="transition-colors hover:text-foreground" href="mailto:redazione@onirixa.it">Contatti</a>
-          <a className="transition-colors hover:text-foreground" href="#">Privacy Policy</a>
+          <a className="transition-colors hover:text-foreground" href="/privacy">Privacy Policy</a>
+          <a className="transition-colors hover:text-foreground" href="/privacy#cookie">Cookie Policy</a>
           <a className="transition-colors hover:text-foreground" href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
           <a className="transition-colors hover:text-foreground" href="https://www.instagram.com" target="_blank" rel="noreferrer">Instagram</a>
         </div>
