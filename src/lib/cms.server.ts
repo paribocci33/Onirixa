@@ -51,13 +51,17 @@ async function newCookie() {
 }
 const clearCookie = COOKIE+"=; Path=/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict";
 const commonHeaders = {"Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff", "X-Frame-Options":"DENY", "Permissions-Policy":"camera=(), microphone=(), geolocation=()"};
-const privateHeaders = {...commonHeaders, "Cache-Control":"private, no-store, max-age=0", "Vercel-CDN-Cache-Control":"no-store", "X-Robots-Tag":"noindex, nofollow"};
+const privateHeaders = {...commonHeaders, "Referrer-Policy":"same-origin", "Cache-Control":"private, no-store, max-age=0", "Vercel-CDN-Cache-Control":"no-store", "X-Robots-Tag":"noindex, nofollow"};
 function redirect(path: string, cookie?: string) {
   return new Response(null, {status:303,headers:{...privateHeaders,Location:path,...(cookie?{"Set-Cookie":cookie}:{})}});
 }
 function safeOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  return !!origin && origin === new URL(request.url).origin && request.headers.get("sec-fetch-site") !== "cross-site";
+  const fetchSite = request.headers.get("sec-fetch-site");
+  // Require a genuine same-origin browser submission. Account for the custom domain
+  // when the hosting proxy supplies an internal request URL. Never accept null origins.
+  if (!origin || origin === "null" || (fetchSite && fetchSite !== "same-origin")) return false;
+  return origin === new URL(request.url).origin || origin === "https://www.onirixa.it" || origin === "https://onirixa.it";
 }
 async function limitedForm(request: Request) {
   const type = request.headers.get("content-type") || "";
@@ -94,7 +98,7 @@ function html(title:string,body:string,options:{private?:boolean;status?:number;
   const privatePage=options.private!==false; const status=options.status??200;
   const meta=privatePage?'<meta name="robots" content="noindex,nofollow">':'<meta name="description" content="'+esc(options.description)+'"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(options.description)+'">'+(options.canonical?'<link rel="canonical" href="https://www.onirixa.it'+esc(options.canonical)+'">':'');
   const csp="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; script-src "+(options.nonce?"'nonce-"+options.nonce+"'":"'none'");
-  return new Response('<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+esc(title)+'</title>'+meta+'<style>'+styles+'</style></head><body>'+body+'</body></html>',{status,headers:{...(privatePage?privateHeaders:commonHeaders),"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":csp,...(!privatePage?{"Cache-Control":"public, max-age=0, s-maxage=30"}:{})}});
+  return new Response('<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="'+(privatePage?"same-origin":"no-referrer")+'"><title>'+esc(title)+'</title>'+meta+'<style>'+styles+'</style></head><body>'+body+'</body></html>',{status,headers:{...(privatePage?privateHeaders:commonHeaders),"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":csp,...(!privatePage?{"Cache-Control":"public, max-age=0, s-maxage=30"}:{})}});
 }
 const header='<header><a href="/"><strong>ONIRIXA<i>.</i></strong></a><span class="eyebrow">Area editoriale riservata</span><a href="/">Vedi il sito ↗</a></header>';
 const footer='<footer><a href="/">Homepage</a><a href="/redazione">Redazione</a><a href="/privacy">Privacy</a></footer>';
