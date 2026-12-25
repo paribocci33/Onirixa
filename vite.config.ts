@@ -11,6 +11,9 @@ export default defineConfig({
   // locally and on Lovable the default cloudflare-module preset is used.
   ...(process.env.VERCEL ? { nitro: { preset: "vercel" } } : {}),
   tanstackStart: {
+    // Keep route components in the main client bundle on Vercel.
+    // This avoids a failed lazy route import replacing already rendered pages.
+    ...(process.env.VERCEL ? { router: { codeSplittingOptions: { defaultBehavior: [] } } } : {}),
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
