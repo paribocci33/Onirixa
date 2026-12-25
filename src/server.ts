@@ -52,6 +52,12 @@ export default {
         const { handleCmsRequest } = await import("./lib/cms.server");
         return await handleCmsRequest(request);
       }
+      // Keep canonical URLs for the imported archive; use the original route until edited.
+      if (/^\/articolo\/[a-z0-9-]+(?:\/cover)?$/.test(path)) {
+        const { legacyPublicResponse } = await import("./lib/cms.server");
+        const legacyResponse = await legacyPublicResponse(request);
+        if (legacyResponse) return legacyResponse;
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
