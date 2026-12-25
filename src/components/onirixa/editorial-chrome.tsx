@@ -22,7 +22,10 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
       <header className="border-b border-border bg-background">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-5 px-5 py-6 sm:px-8">
           <Link to="/" aria-label="Onirixa, homepage"><Wordmark compact /></Link>
-          <span className="font-sans text-[10px] uppercase tracking-wide text-muted-foreground">Idee sul presente</span>
+          <nav aria-label="Navigazione" className="flex flex-wrap justify-end gap-x-4 gap-y-2">
+            <Link to="/" hash="cerca" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Cerca</Link>
+            <a href="/redazione" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Redazione</a>
+          </nav>
         </div>
       </header>
     );
@@ -44,6 +47,8 @@ export function EditorialHeader({ compact = false }: { compact?: boolean }) {
               {item.label}
             </Link>
           ))}
+          <Link to="/" hash="cerca" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Cerca</Link>
+          <a href="/redazione" className="font-sans text-[11px] font-medium uppercase text-muted-foreground transition-colors hover:text-foreground">Redazione</a>
         </div>
       </nav>
     </header>
@@ -57,10 +62,12 @@ export function EditorialFooter() {
         <Link to="/" aria-label="Onirixa, homepage"><Wordmark compact /></Link>
         <p className="mt-3 font-sans text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Idee sul presente</p>
         <div className="mt-9 flex flex-wrap justify-center gap-x-7 gap-y-3 font-sans text-xs text-muted-foreground">
+          <a className="transition-colors hover:text-foreground" href="/redazione">Redazione</a>
+          <Link to="/" hash="cerca" className="transition-colors hover:text-foreground">Cerca</Link>
           <a className="transition-colors hover:text-foreground" href="mailto:redazione@onirixa.it">Contatti</a>
           <a className="transition-colors hover:text-foreground" href="/privacy">Privacy Policy</a>
           <a className="transition-colors hover:text-foreground" href="/privacy#cookie">Cookie Policy</a>
-          <a className="transition-colors hover:text-foreground" href="https://www.linkedin.com" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="transition-colors hover:text-foreground" href="https://www.linkedin.com/company/onirixa" target="_blank" rel="noreferrer">LinkedIn</a>
           <a className="transition-colors hover:text-foreground" href="https://www.instagram.com" target="_blank" rel="noreferrer">Instagram</a>
         </div>
         <p className="mt-10 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">© 2026 ONIRIXA · Milano</p>
