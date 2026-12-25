@@ -379,12 +379,16 @@ function Index() {
       .then(async (response) => response.ok ? response.json() : [])
       .then((data: unknown) => {
         if (!Array.isArray(data)) return;
-        const valid = data.filter((a): a is Article => a && typeof a.title === "string" && typeof a.author === "string" && typeof a.excerpt === "string" && typeof a.date === "string" && typeof a.publishedAt === "string" && typeof a.category === "string" && typeof a.href === "string" && /^\/articolo\/cms\/[a-z0-9-]{1,110}$/.test(a.href));
-        setCmsArticles(valid.map(a => ({...a, id: "cms-" + a.id, cover: a.cover === a.href + "/cover" ? a.cover : undefined})));
+        const valid = data.filter((a): a is Article => a && typeof a.title === "string" && typeof a.author === "string" && typeof a.excerpt === "string" && typeof a.date === "string" && typeof a.publishedAt === "string" && typeof a.category === "string" && typeof a.href === "string" && (/^\/articolo\/cms\/[a-z0-9-]{1,110}$/.test(a.href) || sortedArticles.some(original => original.href === a.href)));
+        setCmsArticles(valid.map(a => {
+          const original = sortedArticles.find(entry => entry.href === a.href);
+          return {...original, ...a, section: sections.some(s=>s.id===a.section) ? a.section : undefined, id: "cms-" + a.id, cover: a.cover === a.href + "/cover" ? a.cover : undefined};
+        }));
       }).catch(() => { /* Keep the established editorial archive available. */ });
     return () => controller.abort();
   }, []);
-  const catalog = [...cmsArticles, ...sortedArticles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const updatedPaths = new Set(cmsArticles.map(a=>a.href));
+  const catalog = [...cmsArticles, ...sortedArticles.filter(a=>!a.href || !updatedPaths.has(a.href))].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   const featured = catalog.find(article => article.href);
   if (!featured) return null;
 
