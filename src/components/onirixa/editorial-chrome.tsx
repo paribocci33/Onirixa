@@ -68,6 +68,8 @@ export function EditorialFooter() {
           <a className="transition-colors hover:text-foreground" href="/redazione">Redazione</a>
           <Link to="/" hash="cerca" className="transition-colors hover:text-foreground">Cerca</Link>
           <a className="transition-colors hover:text-foreground" href="mailto:redazione@onirixa.it">Contatti</a>
+          <a className="transition-colors hover:text-foreground" href="/trasparenza">Trasparenza editoriale</a>
+          <a className="transition-colors hover:text-foreground" href="/trasparenza#rettifiche">Rettifiche e segnalazioni</a>
           <a className="transition-colors hover:text-foreground" href="/privacy">Privacy Policy</a>
           <a className="transition-colors hover:text-foreground" href="/privacy#cookie">Cookie Policy</a>
           <a className="transition-colors hover:text-foreground" href="https://www.linkedin.com/company/onirixa" target="_blank" rel="noreferrer">LinkedIn</a>
