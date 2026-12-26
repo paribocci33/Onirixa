@@ -1,5 +1,5 @@
 // Server-only editorial CMS. Never expose Blob credentials or drafts to clients.
-import { get, put } from "@vercel/blob";
+import { get, head, put, BlobNotFoundError } from "@vercel/blob";
 import { legacySeeds, legacyCovers } from "./legacy-articles.server";
 import { articleSeo, seoHead, baselineCatalog, dossiers, dossierIds, validDossiers, dossierPage, articleDossierLinks, type PublicArticle } from "./editorial-seo.server";
 
@@ -122,6 +122,21 @@ function saveFailure(error:unknown):SaveFailureCode {
   return "unexpected";
 }
 const saveMessages:Record<SaveFailureCode,string>={validation:"Controlla i campi obbligatori, i limiti di lunghezza, la data o la fotografia.",conflict:"L’archivio è cambiato durante il salvataggio. Copia il testo e ricarica il pannello prima di riprovare.","archive-auth":"L’archivio privato non ha autorizzato la scrittura.","archive-limit":"Limite dell’archivio raggiunto.","archive-unavailable":"Archivio privato temporaneamente non disponibile. Riprova.","archive-write":"Scrittura nell’archivio privato non riuscita.",unexpected:"Errore interno del salvataggio. Riprova o contatta l’amministratore."};
+// For mutations, pair the consistent private read with authoritative metadata.
+// A stable ETag before and after the read prevents pairing stale content with a newer version.
+async function archiveMetadata():Promise<string|undefined> {
+  try { const metadata=await head(STORE,{abortSignal:AbortSignal.timeout(8000)}); if(!metadata.etag)throw new ArchiveWriteFailure("archive-write"); return metadata.etag; }
+  catch(error) { if(error instanceof BlobNotFoundError)return undefined; if(error instanceof ArchiveWriteFailure)throw error; throw new ArchiveWriteFailure(archiveFailure(error)); }
+}
+async function readStateForWrite():Promise<{state:State;etag?:string;imported:number}> {
+  const before=await archiveMetadata();
+  const loaded=await readState();
+  const after=await archiveMetadata();
+  if(before!==after || Boolean(after)!==Boolean(loaded.etag))throw new ArchiveWriteFailure("conflict");
+  // Use the canonical metadata ETag for the conditional upload, not a transport ETag.
+  if(after && after!==loaded.etag)console.info("CMS transport ETag differs from stable archive metadata");
+  return {...loaded,etag:after};
+}
 async function saveState(state:State,etag?:string) {
   const json=JSON.stringify(state);
   if(enc.encode(json).byteLength>2_500_000) throw new Error("Archivio al limite: contattare l'amministratore.");
@@ -174,7 +189,7 @@ function cleanJpeg(data:Uint8Array) {
   if(!ended||!sof)throw new Error("JPEG incompleto.");const size=parts.reduce((n,a)=>n+a.length,0);const out=new Uint8Array(size);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;
 }
 async function onSave(form:FormData) {
-  const {state,etag}=await readState(); const id=field(form,"id",50); let a=state.articles.find(x=>x.id===id);
+  const {state,etag}=await readStateForWrite(); const id=field(form,"id",50); let a=state.articles.find(x=>x.id===id);
   if(id&&(!a||a.updatedAt!==field(form,"updatedAt",50)))throw new Error("L’articolo è stato modificato. Ricarica il pannello prima di salvare.");
   const title=field(form,"title",180),author=field(form,"author",100),category=field(form,"category",30) as Section,excerpt=field(form,"excerpt",650),body=field(form,"body",60000),coverAlt=field(form,"coverAlt",250),coverCredit=field(form,"coverCredit",800);
   if(!title||(!author&&!(a&&legacyEntry(a)))||!excerpt||!body||!sections.includes(category))throw new Error("Compila tutti i campi obbligatori.");
@@ -209,10 +224,10 @@ export async function handleCmsRequest(request:Request):Promise<Response>{
       }
       if(path==="/admin/logout"&&method==="POST")return redirect("/admin",clearCookie);
       if(!(await validSession(request)))return method==="GET"?login():new Response("Accesso richiesto",{status:401,headers:privateHeaders});
-      if(path==="/admin"&&method==="GET"){let loaded=await readState();let message=url.searchParams.get("saved")==="1"?"Modifiche salvate.":"";if(loaded.imported){try{await saveState(loaded.state,loaded.etag);message="Archivio storico importato: "+loaded.imported+" articoli.";}catch{loaded=await readState();if(loaded.imported)message="Articoli storici disponibili; consolidamento nell’archivio privato da riprovare.";}}const selected=loaded.state.articles.find(a=>a.id===url.searchParams.get("edit"));return dashboard(loaded.state,selected,message);}
+      if(path==="/admin"&&method==="GET"){let loaded=await readState();let message=url.searchParams.get("saved")==="1"?"Modifiche salvate.":"";if(loaded.imported){try{loaded=await readStateForWrite();if(loaded.imported){await saveState(loaded.state,loaded.etag);message="Archivio storico importato: "+loaded.imported+" articoli.";}}catch{loaded=await readState();if(loaded.imported)message="Articoli storici disponibili; consolidamento nell’archivio privato da riprovare.";}}const selected=loaded.state.articles.find(a=>a.id===url.searchParams.get("edit"));return dashboard(loaded.state,selected,message);}
       if(path==="/admin/cover"&&method==="GET"){const {state}=await readState();const selected=state.articles.find(a=>a.id===url.searchParams.get("id"));return selected?.draft.cover?coverResponse(selected.draft.cover,true):new Response(null,{status:404,headers:privateHeaders});}
       if(path==="/admin/save"&&method==="POST"){const form=await limitedForm(request);try{const a=await onSave(form);return redirect("/admin?edit="+a.id+"&saved=1");}catch(error){const code=saveFailure(error);console.error("CMS save failed",code);return new Response(saveMessages[code],{status:code==="validation"?400:code==="conflict"?409:503,headers:{...privateHeaders,"Content-Type":"text/plain; charset=utf-8","X-Onirixa-Save-Error":"1"}});}}
-      if(path==="/admin/unpublish"&&method==="POST"){const form=await limitedForm(request);const {state,etag}=await readState();const a=state.articles.find(x=>x.id===field(form,"id",50));if(!a||a.updatedAt!==field(form,"updatedAt",50))return dashboard(state,a,"Ricarica il pannello prima di modificare.",409);if(legacyEntry(a))return dashboard(state,a,"Per ritirare un articolo storico, occorre rimuovere anche la copia originale pubblica.",409);delete a.live;a.updatedAt=new Date().toISOString();await saveState(state,etag);return redirect("/admin?edit="+a.id+"&saved=1");}
+      if(path==="/admin/unpublish"&&method==="POST"){const form=await limitedForm(request);const {state,etag}=await readStateForWrite();const a=state.articles.find(x=>x.id===field(form,"id",50));if(!a||a.updatedAt!==field(form,"updatedAt",50))return dashboard(state,a,"Ricarica il pannello prima di modificare.",409);if(legacyEntry(a))return dashboard(state,a,"Per ritirare un articolo storico, occorre rimuovere anche la copia originale pubblica.",409);delete a.live;a.updatedAt=new Date().toISOString();await saveState(state,etag);return redirect("/admin?edit="+a.id+"&saved=1");}
       return new Response("Pagina non trovata",{status:404,headers:privateHeaders});
     }catch{return html("Errore — ONIRIXA",header+'<main><p>Operazione non riuscita. Riprova senza inserire dati riservati in servizi esterni.</p><a href="/admin">Torna al pannello</a></main>'+footer,{status:503});}
   }
