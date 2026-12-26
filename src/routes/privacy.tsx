@@ -31,7 +31,7 @@ function PrivacyPage() {
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 sm:px-8 sm:pt-16">
         <Link to="/" className="font-sans text-xs uppercase tracking-wide text-muted-foreground hover:text-foreground">← Homepage</Link>
         <h1 className="mt-7 font-display text-4xl sm:text-5xl font-bold leading-tight">Privacy e cookie</h1>
-        <p className="mt-5 font-sans text-sm text-muted-foreground">Ultimo aggiornamento: <time dateTime="2026-12-25">25 dicembre 2026</time></p>
+        <p className="mt-5 font-sans text-sm text-muted-foreground">Ultimo aggiornamento: <time dateTime="2026-12-26">26 dicembre 2026</time></p>
         <p className="mt-6 font-sans text-base leading-relaxed">Questa informativa descrive il trattamento dei dati personali dei visitatori di www.onirixa.it, ai sensi del Regolamento (UE) 2016/679 (GDPR) e della normativa italiana applicabile. Onirixa è una rivista indipendente, accessibile senza registrazione.</p>
         <nav className="mt-7 flex flex-wrap gap-x-6 gap-y-3 font-sans text-sm" aria-label="Informative">
           <a className={linkStyle} href="#privacy">Privacy</a>
@@ -40,7 +40,7 @@ function PrivacyPage() {
         </nav>
 
         <PolicySection id="privacy" title="Titolare del trattamento">
-          <p>Il titolare del trattamento è <strong>Filippo Bocciolesi</strong>, gestore di Onirixa in qualità di persona fisica. Per informazioni, richieste relative ai dati personali o esercizio dei diritti, è possibile scrivere a {email}.</p>
+          <p>Il titolare del trattamento è <strong>Filippo Bocciolesi</strong>, gestore di Onirixa in qualità di persona fisica. Il recapito ufficiale per informazioni sul trattamento dei dati personali, richieste relative alla privacy e per l’esercizio dei diritti è {email}.</p>
         </PolicySection>
         <PolicySection id="dati" title="Dati trattati e finalità">
           <p><strong>Dati di navigazione.</strong> Quando si visita il sito, i sistemi che ne consentono il funzionamento possono trattare informazioni tecniche, quali indirizzo IP, data e ora della richiesta, indirizzo della pagina richiesta, informazioni sul browser e sul dispositivo, codici di risposta ed eventuali errori. Questi dati sono necessari per erogare le pagine, garantire continuità, sicurezza e prevenzione degli abusi e svolgere attività di diagnostica. La base giuridica è il legittimo interesse del titolare a fornire e proteggere il sito (art. 6, par. 1, lett. f, GDPR); ove necessario, l'adempimento di obblighi di legge (lett. c).</p>
@@ -49,7 +49,7 @@ function PrivacyPage() {
           <p><strong>Nessuna profilazione.</strong> Per la lettura del sito non sono richiesti account. Non sono al momento disponibili newsletter o commenti. Il sito non usa pubblicità personalizzata né strumenti di analisi delle visite e non adotta decisioni automatizzate con effetti giuridici o analogamente significativi.</p>
         </PolicySection>
         <PolicySection id="destinatari" title="Destinatari e trasferimenti internazionali">
-          <p>Il sito è ospitato su Vercel, Inc., fornitore dell'infrastruttura tecnica, il quale può trattare dati di navigazione per erogazione, sicurezza e diagnostica. I dati necessari a gestire la corrispondenza possono essere trattati dal fornitore del servizio di posta elettronica e da eventuali soggetti autorizzati o fornitori tecnici indispensabili. I dati possono essere comunicati alle autorità quando richiesto dalla legge. Non vengono venduti a fini commerciali.</p>
+          <p>Il sito è ospitato su Vercel, Inc., fornitore dell'infrastruttura tecnica, il quale può trattare dati di navigazione per erogazione, sicurezza e diagnostica. I dati necessari a gestire la corrispondenza possono essere trattati da OVHcloud, fornitore della casella email della redazione, e da eventuali soggetti autorizzati o fornitori tecnici indispensabili. I dati possono essere comunicati alle autorità quando richiesto dalla legge. Non vengono venduti a fini commerciali.</p>
           <p>Il servizio di hosting può comportare il trattamento di dati anche al di fuori dello Spazio economico europeo. Per i trasferimenti soggetti al GDPR, si applicano le garanzie previste dal capo V del Regolamento, secondo gli strumenti applicabili al fornitore; l'accordo sul trattamento dei dati di Vercel prevede, ove applicabili, le clausole contrattuali standard della Commissione europea. Per informazioni: <a className={linkStyle} href="https://vercel.com/legal/dpa" target="_blank" rel="noopener noreferrer">accordo sul trattamento dei dati</a> e <a className={linkStyle} href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">informativa Vercel</a>. È possibile rivolgersi al titolare per informazioni e copia delle garanzie pertinenti.</p>
         </PolicySection>
         <PolicySection id="conservazione" title="Conservazione dei dati">
