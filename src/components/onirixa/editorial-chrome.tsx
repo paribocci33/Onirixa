@@ -73,7 +73,7 @@ export function EditorialFooter() {
           <a className="transition-colors hover:text-foreground" href="/privacy">Privacy Policy</a>
           <a className="transition-colors hover:text-foreground" href="/privacy#cookie">Cookie Policy</a>
           <a className="transition-colors hover:text-foreground" href="https://www.linkedin.com/company/onirixa" target="_blank" rel="noreferrer">LinkedIn</a>
-          <a className="transition-colors hover:text-foreground" href="https://www.instagram.com" target="_blank" rel="noreferrer">Instagram</a>
+          <a className="transition-colors hover:text-foreground" href="https://www.instagram.com/onir.ixa/" target="_blank" rel="noreferrer">Instagram</a>
         </div>
         <p className="mt-10 font-sans text-[10px] uppercase tracking-wide text-muted-foreground">© 2026 ONIRIXA · Milano</p>
       </div>
