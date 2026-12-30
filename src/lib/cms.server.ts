@@ -34,6 +34,8 @@ function formatFor(a?:Article, v?:ArticleVersion):ArticleFormat {
 }
 function displayExcerpt(v:ArticleVersion) { return v.format==="bocciata"?v.excerpt.replace(bocciataPrefix,""):v.excerpt; }
 function editorialLabel(a:Article, v:ArticleVersion) { if(v.format==="bocciata")return "La bocciata"; const s=legacySeeds.find(x=>x.slug===a.slug&&legacyEntry(a)); return s&&s.category===v.category&&!(v.format==="standard"&&s.displayCategory==="La bocciata")?s.displayCategory:v.category; }
+// Keep the director’s column signature visible; retain the named author in article SEO and private drafts.
+const displayAuthor=(category:string,author:string)=>category==="La bocciata"?"":author;
 function bocciataParts(body:string) {
   const blocks=body.split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!/^LA BOCCIATA\s*·\s*RUBRICA DEL DIRETTORE$/i.test(x));
   const sources=blocks.findIndex(x=>/^##\s+Fonti\b/i.test(x));
@@ -272,7 +274,7 @@ export async function handleCmsRequest(request:Request):Promise<Response>{
   if(path==="/api/cms/articles"){
     const headers={...commonHeaders,"Cache-Control":"public, max-age=0, s-maxage=30"};
     if(!storageReady())return Response.json([],{headers});
-    try{const {state}=await readState();return Response.json(publicArticles(state).filter(a=>!legacyEntry(a)||a.legacyOverride).map(a=>{const v=a.live!;return {id:a.slug,title:v.title,author:v.author,category:editorialLabel(a,v),section:v.category.toLowerCase(),excerpt:displayExcerpt(v),publishedAt:v.publishAt.slice(0,10),date:new Intl.DateTimeFormat("it-IT",{dateStyle:"long",timeZone:"Europe/Rome"}).format(new Date(v.publishAt)),href:pathFor(a),cover:v.cover?pathFor(a)+"/cover":undefined,coverAlt:v.coverAlt};}),{headers});}catch{return Response.json([],{status:503,headers:{...commonHeaders,"Cache-Control":"no-store"}});}
+    try{const {state}=await readState();return Response.json(publicArticles(state).filter(a=>!legacyEntry(a)||a.legacyOverride).map(a=>{const v=a.live!;return {id:a.slug,title:v.title,author:displayAuthor(editorialLabel(a,v),v.author),category:editorialLabel(a,v),section:v.category.toLowerCase(),excerpt:displayExcerpt(v),publishedAt:v.publishAt.slice(0,10),date:new Intl.DateTimeFormat("it-IT",{dateStyle:"long",timeZone:"Europe/Rome"}).format(new Date(v.publishAt)),href:pathFor(a),cover:v.cover?pathFor(a)+"/cover":undefined,coverAlt:v.coverAlt};}),{headers});}catch{return Response.json([],{status:503,headers:{...commonHeaders,"Cache-Control":"no-store"}});}
   }
   if(!storageReady())return new Response("Articolo non trovato",{status:404,headers:commonHeaders});
   try{const match=path.match(/^\/articolo\/cms\/([a-z0-9-]{1,110})(\/cover)?$/);if(!match)return new Response(null,{status:404,headers:commonHeaders});const {state}=await readState();const a=publicArticles(state).find(x=>!legacyEntry(x)&&x.slug===match[1]);if(!a)return new Response("Articolo non trovato",{status:404,headers:commonHeaders});if(match[2])return a.live!.cover?coverResponse(a.live!.cover,false):new Response(null,{status:404,headers:commonHeaders});return articlePage(a);}catch{return new Response("Temporaneamente non disponibile",{status:503,headers:commonHeaders});}
@@ -294,7 +296,7 @@ export async function legacyPublicResponse(request:Request):Promise<Response|nul
 export async function publishedDossierResponse(request:Request):Promise<Response> {
   if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:commonHeaders});
   const path=new URL(request.url).pathname.replace(/\/$/,"");
-  const page=dossierPage(path,await publishedCatalog());
+  const page=dossierPage(path,(await publishedCatalog()).map(a=>({...a,author:displayAuthor(a.category,a.author)})));
   if(!page)return html("Dossier non trovato — ONIRIXA",'<main class="article"><h1>Dossier non trovato</h1><a href="/dossier">Tutti i dossier</a></main>'+footer,{status:404});
   return html(page.seo.title+" — ONIRIXA",page.body,{private:false,seo:page.seo});
 }
