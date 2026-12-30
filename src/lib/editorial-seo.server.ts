@@ -18,7 +18,12 @@ const absolute=(path:string)=>SITE+path;
 const imagePath=(value?:string)=>value && /^\/(?:assets\/[a-zA-Z0-9_.-]+\.(?:jpg|jpeg|png|webp)|articolo\/(?:cms\/)?[a-z0-9-]+\/cover)$/.test(value)?value:BRAND;
 const publisher={"@type":"Organization",name:"ONIRIXA",url:SITE,logo:{"@type":"ImageObject",url:absolute(BRAND)}};
 type Seo={title:string;description:string;path:string;image?:string;alt?:string;article?:PublicArticle;schema?:Record<string,unknown>};
-export function articleSeo(a:PublicArticle):Seo{return {title:a.title,description:a.excerpt,path:a.href,image:a.cover,alt:a.coverAlt,article:a};}
+// Attribute the four original director's columns in metadata only, without changing their public signatures.
+const historicalBocciate=new Set(["macron-corp","gli-studenti-hanno-vinto","francia-spesa-pubblica","la-bocciata"]);
+export function articleSeo(a:PublicArticle):Seo {
+  const article=a.category==="La bocciata"&&historicalBocciate.has(a.slug)&&!a.author?{...a,author:"Filippo Bocciolesi"}:a;
+  return {title:a.title,description:a.excerpt,path:a.href,image:a.cover,alt:a.coverAlt,article};
+}
 export function pageSeo(path:string):Seo|undefined {
   if(path==="/")return {title:"ONIRIXA — Idee sul presente",description:"Rivista indipendente di esteri, tecnologia, economia, opinioni e reportage. Leggere il presente con più tempo e meno rumore.",path,schema:{"@type":"WebSite",name:"ONIRIXA",url:SITE,inLanguage:"it-IT",publisher}};
   if(path==="/redazione")return {title:"Redazione — ONIRIXA",description:"La redazione di ONIRIXA, rivista editoriale indipendente.",path};
@@ -31,7 +36,7 @@ export function seoHead(s:Seo):string {
   const m=(key:string,content:unknown,property=false)=>'<meta '+(property?'property':'name')+'="'+key+'" content="'+esc(content)+'">';
   const a=s.article;
   const schema=s.schema??(a?{"@type":"Article",headline:a.title,description:a.excerpt,datePublished:a.publishedAt,inLanguage:"it-IT",articleSection:a.category,mainEntityOfPage:{"@type":"WebPage","@id":url},url,image:[img],publisher,...(a.author?{author:{"@type":"Person",name:a.author}}:{})}:{"@type":"WebPage",name:s.title,description:s.description,url,inLanguage:"it-IT",publisher});
-  return '<link rel="canonical" href="'+esc(url)+'">'+m('description',s.description)+m('robots','index, follow, max-image-preview:large')+m('og:title',s.title,true)+m('og:description',s.description,true)+m('og:url',url,true)+m('og:type',a?'article':'website',true)+m('og:site_name','ONIRIXA',true)+m('og:locale','it_IT',true)+m('og:image',img,true)+m('og:image:alt',alt,true)+(imagePath(s.image)===BRAND?m('og:image:width','1200',true)+m('og:image:height','630',true):'')+m('twitter:card','summary_large_image')+m('twitter:title',s.title)+m('twitter:description',s.description)+m('twitter:image',img)+m('twitter:image:alt',alt)+(a?m('article:published_time',a.publishedAt,true)+m('article:section',a.category,true):'')+'<script type="application/ld+json">'+JSON.stringify({"@context":"https://schema.org",...schema}).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029")+'</script>';
+  return '<link rel="canonical" href="'+esc(url)+'">'+m('description',s.description)+m('robots','index, follow, max-image-preview:large')+m('og:title',s.title,true)+m('og:description',s.description,true)+m('og:url',url,true)+m('og:type',a?'article':'website',true)+m('og:site_name','ONIRIXA',true)+m('og:locale','it_IT',true)+m('og:image',img,true)+m('og:image:alt',alt,true)+(imagePath(s.image)===BRAND?m('og:image:width','1200',true)+m('og:image:height','630',true):'')+m('twitter:card','summary_large_image')+m('twitter:title',s.title)+m('twitter:description',s.description)+m('twitter:image',img)+m('twitter:image:alt',alt)+(a?m('article:published_time',a.publishedAt,true)+m('article:section',a.category,true)+(a.category==="La bocciata"&&a.author?m('author',a.author):''):'')+'<script type="application/ld+json">'+JSON.stringify({"@context":"https://schema.org",...schema}).replace(/</g,"\\u003c").replace(/\u2028/g,"\\u2028").replace(/\u2029/g,"\\u2029")+'</script>';
 }
 // Only existing indexable, successful public HTML routes are enhanced. Preserve the body and security headers.
 export async function enhanceSeo(response:Response, path:string, method:string):Promise<Response> {
