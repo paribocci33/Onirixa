@@ -7,6 +7,7 @@ export const dossiers = [
   { id: "betlemme", title: "Natale a Betlemme", description: "Le radici, la fede e la vita quotidiana dei cristiani palestinesi, attraverso il reportage e le testimonianze raccolte da ONIRIXA.", slugs: ["essere-cristiani-a-betlemme", "la-fede-oltre-il-muro"] },
   { id: "intelligenza-artificiale", title: "Intelligenza artificiale: industria e potere", description: "Tecnologia, investimenti, autonomia industriale e rapporti di potere: una lettura dell’intelligenza artificiale oltre gli annunci.", slugs: ["europa-intelligenza-artificiale", "nvidia-oltre-huang", "corsa-ai-conto", "la-bocciata"] },
   { id: "europa", title: "L’Europa tra politica e potere", description: "Diplomazia internazionale, trasformazioni politiche e le sfide economiche dell’Europa nei nostri articoli e commenti.", slugs: ["g7-parigi", "gli-studenti-hanno-vinto", "francia-spesa-pubblica", "macron-corp"] },
+  { id: "la-scienza-sotto-esame", title: "La scienza sotto esame", description: "Come nasce, si finanzia e si verifica la conoscenza scientifica: integrità della ricerca, replicabilità, industria editoriale, conflitti di interesse e intelligenza artificiale.", slugs: [] },
 ] as const;
 export function dossierIds(slug: string): string[] { return dossiers.filter(d => (d.slugs as readonly string[]).includes(slug)).map(d => d.id); }
 export function validDossiers(values: unknown[]): string[] { return dossiers.map(d=>d.id).filter(id=>values.includes(id)); }
